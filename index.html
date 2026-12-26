@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HMTE UMRAH - Himpunan Mahasiswa Teknik Elektro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigi>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Russo+One&display=swap" rel="stylesheet">
 <style>
 :root{
   --navy-950:#060c1f;
@@ -48,6 +48,8 @@ body > *{ position:relative; z-index:1; }
 a{ text-decoration:none; color:inherit; }
 img{ max-width:100%; display:block; }
 ul{ margin:0; }
+
+@keyframes fadeIn{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
 
 /* ============ NAVBAR ============ */
 .navbar{
@@ -156,35 +158,151 @@ ul{ margin:0; }
   opacity:.95;
 }
 
-/* ============ TENTANG (tabs) ============ */
-.tentang-wrap{ display:grid; grid-template-columns:220px 1fr; gap:40px; }
-.tab-buttons{ display:flex; flex-direction:column; gap:10px; }
-.tab-btn{
-  text-align:left;
-  background:rgba(255,255,255,.03);
-  border:1px solid rgba(255,255,255,.08);
-  color:var(--text-light);
-  padding:14px 18px;
-  border-radius:10px;
-  font-weight:700;
-  font-size:.92rem;
-  cursor:pointer;
-  transition:all .2s ease;
+/* ============ TENTANG: MIND MAP ============ */
+.mindmap{
+  position:relative;
+  display:grid;
+  grid-template-columns:1fr 250px 1fr;
+  grid-template-rows:auto auto;
+  column-gap:56px;
+  row-gap:56px;
+  align-items:center;
+  max-width:1200px;
+  margin:0 auto 20px;
+  padding:10px 0;
 }
-.tab-btn:hover{ border-color:rgba(212,175,55,.4); }
-.tab-btn.active{
+.mm-lines{
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  pointer-events:none; z-index:0;
+}
+.mm-lines path{
+  fill:none;
+  stroke:var(--gold-500);
+  stroke-width:2.5;
+  stroke-dasharray:3 9;
+  stroke-linecap:round;
+  vector-effect:non-scaling-stroke;
+  opacity:.85;
+}
+.mm-center{
+  grid-column:2; grid-row:1 / span 2;
+  position:relative; z-index:2;
+  display:flex; flex-direction:column; align-items:center; gap:16px;
+  text-align:center;
+}
+.mm-logo{
+  position:relative;
+  width:220px; height:220px; border-radius:50%;
+  background:var(--navy-800);
+  border:3px solid var(--gold-500);
+  box-shadow:0 0 0 8px rgba(212,175,55,.12), 0 0 50px rgba(212,175,55,.25);
+}
+.mm-logo::after{
+  content:""; position:absolute; inset:-14px;
+  border:2px solid rgba(212,175,55,.55);
+  border-radius:48% 52% 50% 50% / 52% 48% 52% 48%;
+  transform:rotate(-6deg);
+}
+.mm-logo img{ width:100%; height:100%; border-radius:50%; object-fit:cover; }
+.mm-center-title{
+  font-family:'Caveat', cursive;
+  font-size:2.1rem; font-weight:700; line-height:1;
+  color:var(--gold-400); letter-spacing:.04em;
+}
+.mm-center-sub{ font-size:.78rem; color:var(--text-muted); margin-top:-8px; }
+.mm-node{
+  position:relative; z-index:2;
+  padding:30px 32px 28px;
+  border-radius:6px;
+  border:1px solid rgba(53,195,243,.32);
+  background:
+    radial-gradient(rgba(53,195,243,.09) 1px, transparent 1.6px) 0 0/18px 18px,
+    linear-gradient(180deg, rgba(7,17,42,.97), rgba(3,8,22,.98));
+  box-shadow:
+    0 0 0 1px rgba(53,195,243,.06),
+    0 0 26px rgba(14,143,198,.18),
+    inset 0 0 44px rgba(14,143,198,.07),
+    0 14px 30px rgba(0,0,0,.5);
+  transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+/* sudut siku ala chip */
+.mm-node::before{
+  content:""; position:absolute; inset:-1px; pointer-events:none; border-radius:6px;
+  background:
+    linear-gradient(#35c3f3,#35c3f3) 0 0/20px 2px no-repeat,
+    linear-gradient(#35c3f3,#35c3f3) 0 0/2px 20px no-repeat,
+    linear-gradient(#35c3f3,#35c3f3) 100% 0/20px 2px no-repeat,
+    linear-gradient(#35c3f3,#35c3f3) 100% 0/2px 20px no-repeat,
+    linear-gradient(#35c3f3,#35c3f3) 0 100%/20px 2px no-repeat,
+    linear-gradient(#35c3f3,#35c3f3) 0 100%/2px 20px no-repeat,
+    linear-gradient(#35c3f3,#35c3f3) 100% 100%/20px 2px no-repeat,
+    linear-gradient(#35c3f3,#35c3f3) 100% 100%/2px 20px no-repeat;
+  filter:drop-shadow(0 0 4px rgba(53,195,243,.8));
+}
+/* jalur PCB kecil + titik emas di tepi atas */
+.mm-node::after{
+  content:""; position:absolute; left:40px; top:-5px; width:96px; height:9px; pointer-events:none;
+  background:
+    linear-gradient(#35c3f3,#35c3f3) 9px 4px/87px 1.5px no-repeat,
+    radial-gradient(circle, #f5b921 0 3px, transparent 3.6px) 0 0/9px 9px no-repeat;
+  filter:drop-shadow(0 0 3px rgba(245,185,33,.7));
+}
+.mm-node:hover{
+  transform:translateY(-5px);
+  border-color:rgba(53,195,243,.6);
+  box-shadow:0 0 0 1px rgba(53,195,243,.15), 0 0 38px rgba(14,143,198,.32), inset 0 0 44px rgba(14,143,198,.1), 0 20px 38px rgba(0,0,0,.55);
+}
+.mm-node h3{
+  margin:0 0 16px; text-align:center;
+  font-family:'Caveat', cursive;
+  font-size:1.9rem; letter-spacing:.04em; color:var(--gold-400);
+  text-shadow:0 0 14px rgba(232,199,102,.35);
+}
+.mm-node h3::after{
+  content:""; display:block; width:62%; height:1px; margin:10px auto 0;
+  background:linear-gradient(90deg, transparent, #35c3f3, transparent);
+}
+.mm-node p{ margin:0; font-size:.88rem; line-height:1.7; color:#dbe6f7; }
+.mm-node .mm-link{
+  display:inline-block; margin-top:14px;
+  font-size:.8rem; font-weight:700; color:var(--gold-400);
+  border-bottom:1px solid var(--gold-500);
+}
+.mm-node .mm-link:hover{ color:var(--gold-100); }
+
+/* misi: nomor jadi badge emas */
+.mm-node ol{ list-style:none; counter-reset:mm; margin:0; padding:0; font-size:.84rem; line-height:1.6; color:#dbe6f7; }
+.mm-node ol li{
+  counter-increment:mm; position:relative;
+  margin-bottom:8px; padding:9px 12px 9px 48px;
+  border:1px solid transparent; border-radius:8px;
+  transition:background .25s ease, border-color .25s ease;
+}
+.mm-node ol li:last-child{ margin-bottom:0; }
+.mm-node ol li::before{
+  content:counter(mm);
+  position:absolute; left:10px; top:50%; margin-top:-14px;
+  width:28px; height:28px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font:800 .8rem "Segoe UI",Roboto,Arial,sans-serif; color:var(--navy-950);
   background:linear-gradient(180deg, var(--gold-400), var(--gold-500));
-  color:var(--navy-950);
-  border-color:transparent;
+  box-shadow:0 0 0 3px rgba(212,175,55,.15);
+  transition:box-shadow .25s ease, transform .25s ease;
 }
-.tab-panel{ display:none; animation:fadeIn .4s ease; }
-.tab-panel.active{ display:block; }
-@keyframes fadeIn{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
-.tab-panel h3{ margin-top:0; color:var(--gold-400); font-size:1.3rem; }
-.tab-panel p{ color:var(--text-light); line-height:1.75; }
-.tab-panel ul{ padding-left:20px; color:var(--text-light); line-height:1.9; }
-.logo-filosofi{ display:flex; gap:26px; align-items:center; flex-wrap:wrap; }
-.logo-filosofi img{ width:130px; height:130px; border-radius:50%; border:3px solid var(--gold-500); object-fit:cover; background:var(--navy-800); }
+.mm-node ol li:hover{ background:rgba(53,195,243,.08); border-color:rgba(53,195,243,.3); }
+.mm-node ol li:hover::before{ transform:scale(1.12); box-shadow:0 0 0 3px rgba(212,175,55,.25), 0 0 14px rgba(245,185,33,.7); }
+.mm-visi{ grid-column:1; grid-row:1; }
+.mm-misi{ grid-column:3; grid-row:1; }
+.mm-sejarah{ grid-column:1; grid-row:2; }
+.mm-logo-node{ grid-column:3; grid-row:2; }
+@media (max-width:980px){
+  .mindmap{ grid-template-columns:1fr; row-gap:34px; }
+  .mm-lines{ display:none; }
+  .mm-center, .mm-visi, .mm-misi, .mm-sejarah, .mm-logo-node{ grid-column:1; grid-row:auto; }
+  .mm-center{ order:-1; }
+  .mm-logo{ width:170px; height:170px; }
+}
 
 /* ============ SEJARAH — BRICK WALL, HANGING LAMP & BLACKBOARD ============ */
 .sejarah-scene{
@@ -201,7 +319,6 @@ ul{ margin:0; }
   box-shadow:inset 0 0 90px rgba(0,0,0,.65), 0 20px 45px rgba(0,0,0,.55);
 }
 .sejarah-scene::after{
-  /* brick mortar offset illusion */
   content:"";
   position:absolute; inset:0;
   background:repeating-linear-gradient(0deg, transparent 0 46px, rgba(0,0,0,.28) 46px 46px), 
@@ -262,176 +379,138 @@ ul{ margin:0; }
   box-shadow:0 26px 50px rgba(0,0,0,.6), inset 0 0 0 4px rgba(0,0,0,.28);
   text-align:left;
 }
+
+/* ---- papan tulis + efek interaktif ---- */
+.lamp-bulb{ animation:sjBuzz 4s infinite; }
+@keyframes sjBuzz{0%,92%,100%{opacity:1}94%{opacity:.5}96%{opacity:1}98%{opacity:.7}}
+
 .sejarah-board{
-  position:relative;
-  background:#14140f;
-  border-radius:4px;
+  position:relative; background:#14140f; border-radius:4px;
   box-shadow:inset 0 0 60px rgba(0,0,0,.75);
-  padding:70px 5% 90px;
-  overflow:hidden;
+  padding:70px 4% 90px; overflow:hidden;
+  display:flex; flex-direction:column; gap:44px;
 }
-.sejarah-board::before{
-  content:"";
-  position:absolute; inset:0;
-  background:radial-gradient(650px 320px at 50% 0%, rgba(255,214,140,.14), transparent 72%);
-  pointer-events:none; z-index:0;
-}
-#sejarahConnector{
-  position:absolute; inset:0; width:100%; height:100%;
-  pointer-events:none; z-index:1;
-}
-.sejarah-pin-item{
-  position:relative; z-index:2;
-  display:flex;
-  margin-bottom:-26px;
-}
-.sejarah-pin-item.align-left{ justify-content:flex-start; }
-.sejarah-pin-item.align-right{ justify-content:flex-end; margin-top:64px; }
+#sejarahConnector{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
+.sj-seg{ fill:none; stroke:#d8222c; stroke-width:2.6; stroke-linecap:round; stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset 1.1s ease; }
+.sj-seg.drawn{ stroke-dashoffset:0; }
 
-.polaroid-case{
-  width:225px;
-  background:#f2ecdd;
-  padding:14px 14px 0;
-  border-radius:3px;
+/* A: lampu sorot */
+.sj-spot{
+  position:absolute; left:0; top:0; width:560px; height:560px; margin:-280px 0 0 -280px;
+  border-radius:50%; pointer-events:none; z-index:0; opacity:0;
+  background:radial-gradient(circle, rgba(255,220,140,.30), rgba(255,214,140,.10) 45%, transparent 70%);
+  transition:transform .8s cubic-bezier(.3,.8,.3,1), opacity .6s;
+}
+.sj-focus .sj-spot{ opacity:1; }
+.sj-dark .sj-spot{ opacity:0; }
+
+.sj-item{ position:relative; z-index:2; width:236px; transition:opacity .6s, filter .6s; }
+.sj-item.l{ margin-right:auto; margin-left:5%; }
+.sj-item.c{ margin:0 auto; }
+.sj-item.r{ margin-left:auto; margin-right:5%; }
+.sj-focus .sj-item:not(.sj-on){ opacity:.38; filter:brightness(.65); }
+.sj-dark .sj-item.sj-on{ filter:brightness(.55) contrast(1.1); }
+
+.sj-case{
+  position:relative; margin-top:16px; width:100%;
+  background:#f2ecdd; padding:14px 14px 0; border-radius:3px;
   box-shadow:0 16px 28px rgba(0,0,0,.55);
-  transform:rotate(var(--rot,-2deg));
-  transition:transform .2s ease;
+  opacity:0; transform:translateY(-260px) rotate(calc(var(--rot) - 14deg));
 }
-.sejarah-pin-item:nth-child(3n+1) .polaroid-case{ --rot:-3deg; }
-.sejarah-pin-item:nth-child(3n+2) .polaroid-case{ --rot:2.5deg; }
-.sejarah-pin-item:nth-child(3n)  .polaroid-case{ --rot:-1.5deg; }
-.polaroid-case:hover{ transform:rotate(0deg) scale(1.03); }
-
-.pushpin-dot{
-  position:absolute; top:-13px; left:50%; transform:translateX(-50%);
-  width:22px; height:22px; border-radius:50%;
+/* E: jatuh & memantul */
+.sj-item.sj-drop .sj-case{ animation:sjFall 1s cubic-bezier(.3,0,.4,1) forwards; }
+@keyframes sjFall{
+  0%{opacity:0;transform:translateY(-260px) rotate(calc(var(--rot) - 14deg))}
+  55%{opacity:1;transform:translateY(0) rotate(var(--rot))}
+  70%{transform:translateY(-22px) rotate(calc(var(--rot) + 2deg))}
+  85%{transform:translateY(0) rotate(var(--rot))}
+  93%{transform:translateY(-6px) rotate(var(--rot))}
+  100%{opacity:1;transform:translateY(0) rotate(var(--rot))}
+}
+.sj-pin{
+  position:absolute; top:-13px; left:50%; width:22px; height:22px; margin-left:-11px;
+  border-radius:50%; z-index:3; transform:scale(0);
   background:radial-gradient(circle at 30% 30%, #ff9a94, #b3231f);
-  box-shadow:0 3px 6px rgba(0,0,0,.6), inset 0 -2px 3px rgba(0,0,0,.35);
-  z-index:3;
+  box-shadow:0 3px 6px rgba(0,0,0,.6), inset 0 -2px 3px rgba(0,0,0,.4);
 }
-.sejarah-pin-item.is-vakum .pushpin-dot{
-  background:radial-gradient(circle at 30% 30%, #9aa3b5, #4a5568);
-}
+.sj-item.sj-drop .sj-pin{ animation:sjPop .5s .85s cubic-bezier(.2,2,.4,1) forwards; }
+@keyframes sjPop{ from{transform:scale(0)} to{transform:scale(1)} }
 
-.case-photo{
-  width:100%; aspect-ratio:1/1.1;
-  background:#050505; overflow:hidden; border-radius:2px;
-  filter:brightness(.4) contrast(1.15) saturate(.7);
+.sj-photo{
+  width:100%; aspect-ratio:1/1.1; background:#050505; border-radius:2px; overflow:hidden;
+  filter:brightness(.55) contrast(1.15) saturate(.8);
+  display:flex; align-items:center; justify-content:center;
 }
-.case-photo img{ width:100%; height:100%; object-fit:cover; display:block; }
+.sj-photo img{ width:100%; height:100%; object-fit:cover; display:block; }
+.sj-tag{ margin:14px -6px 0; background:#d9c9a1; border:1px solid rgba(0,0,0,.15); padding:10px 8px 20px; text-align:center; color:#2c1f13; }
+.sj-tag b{ display:block; font-family:'Caveat',cursive; font-size:1.3rem; line-height:1.1; }
+.sj-tag small{ display:block; font-size:.68rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#6b5636; margin-top:4px; }
+.sj-desc{ color:#e8dcc0; font-size:.78rem; line-height:1.6; margin:12px 0 0; text-align:center; opacity:.9; }
 
-.case-tag{
-  margin:14px -6px 0;
-  background:#d9c9a1;
-  border:1px solid rgba(0,0,0,.15);
-  padding:10px 8px 20px;
-  text-align:center;
-  color:#2c1f13;
-}
-.case-tag strong{
-  display:block;
-  font-family:'Caveat', cursive;
-  font-weight:700;
-  font-size:1.3rem;
-  line-height:1.1;
-}
-.case-tag small{
-  display:block;
-  font-family:"Segoe UI", Arial, sans-serif;
-  font-size:.68rem; font-weight:800;
-  letter-spacing:.06em; text-transform:uppercase;
-  color:#6b5636; margin-top:4px;
-}
-.sejarah-pin-item.is-vakum .case-tag{ background:#c9a8a1; }
-.sejarah-pin-item.is-vakum .case-tag small{ color:#7a2f2a; }
+/* D: coretan kapur */
+.sj-chalk{ position:absolute; top:50px; z-index:1; pointer-events:none; width:190px; color:#f3f1e8; font-family:'Caveat',cursive; font-weight:700; opacity:.92; }
+.sj-chalk.after{ left:calc(100% + 18px); }
+.sj-chalk.before{ right:calc(100% + 18px); text-align:right; }
+.sj-chalk .yr{ display:block; font-size:3.4rem; line-height:1; clip-path:inset(0 100% 0 0); text-shadow:0 0 1px #fff, 1px 1px 0 rgba(255,255,255,.2); filter:url(#sjRough); }
+.sj-chalk.before .yr{ clip-path:inset(0 0 0 100%); }
+.sj-on .sj-chalk .yr, .sj-seen .sj-chalk .yr{ clip-path:inset(0 0 0 0); transition:clip-path 1.2s steps(14) .3s; }
+.sj-chalk svg{ display:block; width:120px; height:60px; margin-top:6px; fill:none; stroke:#f3f1e8; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; filter:url(#sjRough); }
+.sj-chalk.before svg{ margin-left:auto; }
+.sj-chalk svg *{ stroke-dasharray:1; stroke-dashoffset:1; }
+.sj-on .sj-chalk svg *, .sj-seen .sj-chalk svg *{ stroke-dashoffset:0; transition:stroke-dashoffset 1.2s ease 1.2s; }
+.sj-chalk .note{ font-size:1.15rem; opacity:.75; margin-top:2px; }
 
-.case-desc{
-  max-width:225px;
-  color:#e8dcc0;
-  font-size:.78rem;
-  line-height:1.6;
-  margin-top:12px;
-  text-align:center;
-  opacity:.85;
-}
+/* B: masa vakum gelap + saklar ON */
+.sj-blackout{ position:absolute; inset:0; z-index:6; background:#000; opacity:0; pointer-events:none; transition:opacity .5s; }
+.sj-dark .sj-blackout{ opacity:.62; animation:sjFlick 3.2s infinite; }
+@keyframes sjFlick{0%,100%{opacity:.62}8%{opacity:.25}10%{opacity:.7}30%{opacity:.62}33%{opacity:.35}36%{opacity:.7}70%{opacity:.6}72%{opacity:.8}74%{opacity:.5}}
+.sj-vakum .sj-photo{ filter:grayscale(1) brightness(.5) sepia(.3); }
+.sj-vakum .sj-case::after{ content:""; position:absolute; inset:0; background:radial-gradient(rgba(255,255,255,.2) 1px, transparent 1.5px) 0 0/7px 7px; opacity:.35; pointer-events:none; }
+.sj-flash{ position:absolute; inset:0; z-index:7; pointer-events:none; opacity:0; background:radial-gradient(circle at var(--fx,50%) var(--fy,50%), #fff, #ffe9a8 40%, transparent 75%); }
+.sj-boom .sj-flash{ animation:sjBoom 1.1s ease-out; }
+@keyframes sjBoom{0%{opacity:0}8%{opacity:1}20%{opacity:.2}30%{opacity:.9}100%{opacity:0}}
+.sj-bolt{ position:absolute; z-index:8; pointer-events:none; width:120px; height:260px; margin:-130px 0 0 -60px; opacity:0; fill:#fff7c2; filter:drop-shadow(0 0 12px #f5b921) drop-shadow(0 0 26px #f5b921); }
+.sj-boom .sj-bolt{ animation:sjBolt 1.1s ease-out; }
+@keyframes sjBolt{0%{opacity:0;transform:scaleY(.2)}10%{opacity:1;transform:scaleY(1)}60%{opacity:.8}100%{opacity:0}}
+.sj-badge{ position:absolute; right:-18px; top:6px; z-index:5; font:800 .8rem 'Segoe UI',sans-serif; letter-spacing:.1em; background:#f5b921; color:#1a1a1a; padding:6px 12px; border-radius:999px; transform:scale(0) rotate(-12deg); box-shadow:0 0 18px #f5b921; }
+.sj-lit .sj-badge{ animation:sjPop .5s .6s cubic-bezier(.2,2,.4,1) forwards; }
+.sj-lit .sj-reborn .sj-photo{ animation:sjLight 1.4s ease forwards; }
+@keyframes sjLight{ from{filter:brightness(.1)} to{filter:brightness(1.1) saturate(1.1)} }
 
-@media (max-width:760px){
-  .sejarah-pin-item.align-right{ margin-top:60px; }
-  .polaroid-case{ width:150px; }
-  .case-desc{ max-width:150px; font-size:.72rem; }
+/* G: kartu misteri */
+.sj-mystery .sj-photo{ background:#050510; filter:none; }
+.sj-q{ position:relative; font-size:6rem; font-weight:900; color:#d4af37; animation:sjGlitch 2.2s infinite; }
+.sj-q::before, .sj-q::after{ content:"?"; position:absolute; left:0; top:0; }
+.sj-q::before{ color:#0ff; animation:sjG1 2.2s infinite; }
+.sj-q::after{ color:#f0f; animation:sjG2 2.2s infinite; }
+@keyframes sjGlitch{0%,90%,100%{transform:none}92%{transform:translate(-3px,2px) skew(6deg)}95%{transform:translate(3px,-2px)}}
+@keyframes sjG1{0%,90%,100%{transform:none;opacity:0}92%{transform:translate(4px,0);opacity:.8}96%{transform:translate(-4px,2px);opacity:.8}}
+@keyframes sjG2{0%,90%,100%{transform:none;opacity:0}93%{transform:translate(-5px,1px);opacity:.8}97%{transform:translate(4px,-2px);opacity:.8}}
+.sj-mystery.sj-drop .sj-case{ animation:sjFall 1s cubic-bezier(.3,0,.4,1) forwards, sjThrob 2.6s 1.4s ease-in-out infinite; }
+@keyframes sjThrob{0%,100%{box-shadow:0 16px 28px rgba(0,0,0,.55),0 0 0 0 rgba(212,175,55,0)}50%{box-shadow:0 16px 28px rgba(0,0,0,.55),0 0 38px 8px rgba(212,175,55,.4)}}
+.sj-ask{ font-family:'Caveat',cursive; font-size:1.35rem; color:var(--gold-400); margin:14px 0 0; text-align:center; }
+
+@media (max-width:720px){
+  .sj-item{ width:170px; }
+  .sj-item.c{ margin-left:auto; margin-right:12%; }
+  .sj-item.l{ margin-left:4%; }
+  .sj-item.r{ margin-left:auto; margin-right:4%; }
+  .sj-chalk{ display:none; }
+  .sj-q{ font-size:4rem; }
+  .sj-badge{ right:-8px; }
+  .sejarah-board{ gap:34px; padding:60px 3% 80px; }
   .sejarah-scene{ padding:44px 2% 28px; }
   .sejarah-frame{ padding:10px; }
-  .sejarah-board{ padding:60px 2% 80px; }
   .sejarah-lamp{ width:110px; height:50px; }
   .lamp-shade{ width:90px; height:30px; }
   .lamp-glow{ width:300px; height:200px; }
-  .sejarah-signage{ font-size:1.15rem; letter-spacing:.08em; }
+  .sejarah-signage{ font-size:1.05rem; letter-spacing:.07em; }
+}
+@media (prefers-reduced-motion:reduce){
+  .sj-item *, .sj-seg, .sj-spot, .sj-blackout{ animation-duration:.01s !important; animation-delay:0s !important; transition-duration:.01s !important; }
 }
 
-/* ============ STRUKTUR PREVIEW ============ */
-.struktur-preview{
-  display:flex; flex-direction:column; align-items:center; gap:26px;
-}
-.mini-chart{ display:flex; flex-direction:column; align-items:center; gap:0; }
-.mini-box{
-  background:linear-gradient(180deg, var(--navy-700), var(--navy-800));
-  border:1.5px solid var(--gold-500);
-  border-radius:10px;
-  padding:16px 30px;
-  font-weight:700;
-  font-size:.95rem;
-  text-align:center;
-}
-.mini-line{ width:2px; height:30px; background:var(--gold-500); }
-.mini-more{
-  margin-top:14px;
-  color:var(--text-muted);
-  font-size:.88rem;
-  border:1px dashed rgba(212,175,55,.4);
-  border-radius:999px;
-  padding:8px 20px;
-}
-
-/* ============ PROGRAM KERJA ============ */
-.program-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
-  gap:24px;
-}
-.program-card{
-  position:relative;
-  background:
-    radial-gradient(circle at 15% 20%, rgba(0,0,0,.025) 0%, transparent 40%),
-    radial-gradient(circle at 85% 80%, rgba(0,0,0,.03) 0%, transparent 45%),
-    linear-gradient(175deg, #faf6ec, #efe7d4);
-  border:1px solid rgba(60,45,20,.12);
-  border-radius:4px;
-  padding:38px 24px 26px;
-  cursor:pointer;
-  box-shadow:0 16px 32px rgba(0,0,0,.4), 0 2px 6px rgba(0,0,0,.25);
-  transition:transform .25s ease, box-shadow .25s ease;
-}
-.program-card:nth-child(3n+1){ transform:rotate(-1.1deg); }
-.program-card:nth-child(3n+2){ transform:rotate(.6deg); }
-.program-card:nth-child(3n){ transform:rotate(-.4deg); }
-.program-card::before{
-  content:"";
-  position:absolute; top:-13px; left:50%;
-  width:86px; height:26px;
-  transform:translateX(-50%) rotate(-3deg);
-  background:linear-gradient(100deg, rgba(200,200,200,.55), rgba(160,160,160,.75) 40%, rgba(200,200,200,.55));
-  box-shadow:0 3px 6px rgba(0,0,0,.3);
-  opacity:.9;
-}
-.program-card:hover{
-  transform:translateY(-6px) rotate(0deg);
-  box-shadow:0 22px 42px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.3);
-}
-.program-icon{ font-size:1.8rem; margin-bottom:14px; }
-.program-card h3{ margin:0 0 10px; font-size:1.02rem; color:#7a5a1f; }
-.program-card p{ margin:0; font-size:.88rem; color:#4d4638; line-height:1.6; }
-
-/* ============ MODAL PROGRAM KERJA ============ */
+/* ============ PROGRAM KERJA (dipakai di popup struktur) ============ */
 .modal-overlay{
   display:none;
   position:fixed; inset:0; z-index:200;
@@ -441,30 +520,6 @@ ul{ margin:0; }
   padding:24px;
 }
 .modal-overlay.open{ display:flex; }
-.modal-box{
-  position:relative;
-  background:linear-gradient(180deg, var(--navy-800), var(--navy-900));
-  border:1px solid rgba(212,175,55,.4);
-  border-radius:18px;
-  padding:34px 30px;
-  max-width:720px;
-  width:100%;
-  max-height:82vh;
-  overflow-y:auto;
-  box-shadow:0 20px 60px rgba(0,0,0,.55);
-  animation:fadeIn .3s ease;
-}
-.modal-close{
-  position:absolute; top:18px; right:18px;
-  background:rgba(255,255,255,.06);
-  border:none; color:var(--text-light);
-  width:34px; height:34px; border-radius:50%;
-  font-size:1rem; cursor:pointer;
-  transition:background .2s ease, color .2s ease;
-}
-.modal-close:hover{ background:var(--gold-500); color:var(--navy-950); }
-.modal-box h3{ margin:0 26px 8px 0; font-size:1.4rem; color:var(--gold-400); }
-.modal-subtitle{ color:var(--text-muted); margin:0 0 24px; font-size:.92rem; }
 .proker-list{ display:flex; flex-direction:column; gap:16px; }
 .proker-item{
   background:rgba(255,255,255,.03);
@@ -507,59 +562,76 @@ ul{ margin:0; }
 }
 .empty-state strong{ color:var(--text-light); font-size:1rem; }
 
-/* ============ BERITA (feed) ============ */
-.berita-tabs{
-  display:flex; flex-wrap:wrap; justify-content:center; gap:10px;
-  margin-bottom:40px;
+/* ============ SPONSOR & MEDIA PARTNER (poster) ============ */
+.sp-poster{
+  position:relative; max-width:760px; margin:0 auto; padding:120px 7% 100px;
+  background:
+    radial-gradient(rgba(255,255,255,.055) 1.2px, transparent 1.7px) 0 0/13px 13px,
+    linear-gradient(180deg,#171f40 0%,#1a2650 50%,#22346a 100%);
+  overflow:hidden; border-radius:6px;
+  box-shadow:0 24px 50px rgba(0,0,0,.5);
 }
-.berita-tab-btn{
-  background:transparent; border:1.5px solid var(--gold-500);
-  color:var(--gold-400); padding:9px 24px; border-radius:999px;
-  font-weight:700; font-size:.85rem; cursor:pointer; transition:all .2s ease;
+.sp-shape{ position:absolute; background:#74c9df; z-index:0; }
+.sp-shape.tl{ top:0; left:0; width:21%; height:46%; clip-path:polygon(0 0,100% 0,68% 30%,56% 100%,0 38%); }
+.sp-shape.tr{ top:0; right:0; width:21%; height:46%; clip-path:polygon(0 0,100% 0,100% 38%,44% 100%,32% 30%); }
+.sp-shape.band-l{ top:0; left:0; width:9%; height:100%; background:rgba(116,201,223,.10); clip-path:polygon(0 0,100% 20%,40% 100%,0 100%); }
+.sp-wave{
+  position:absolute; left:0; right:0; bottom:0; height:15%; z-index:0;
+  background:
+    radial-gradient(ellipse 62% 120% at 22% 135%, #ffffff 0 52%, transparent 53%),
+    radial-gradient(ellipse 55% 95% at 88% 140%, #3b4f8f 0 52%, transparent 53%);
 }
-.berita-tab-btn.active{ background:var(--gold-500); color:var(--navy-950); }
-
-.berita-feed{
-  display:flex; flex-direction:column; gap:26px;
-  max-width:920px; margin:0 auto;
+.sp-pill{
+  position:absolute; top:34px; left:50%; transform:translateX(-50%); z-index:3;
+  background:#fff; border-radius:14px; padding:8px 26px;
+  display:flex; align-items:center; gap:12px;
+  color:#1b2a52; font-weight:800; font-size:.8rem; letter-spacing:.04em; white-space:nowrap;
+  box-shadow:0 6px 16px rgba(0,0,0,.3);
 }
-.berita-item{
-  display:flex; gap:26px;
-  background:#f3efe4;
-  border:none;
-  border-radius:20px;
-  padding:22px;
-  box-shadow:6px 6px 0 var(--gold-500);
-  transition:transform .2s ease, box-shadow .2s ease;
+.sp-pill img{ width:34px; height:34px; border-radius:50%; object-fit:cover; }
+.sp-card{
+  position:relative; z-index:2; background:#fff; color:#1b2a52;
+  padding:62px 5% 78px; text-align:center;
+  box-shadow:0 14px 30px rgba(0,0,0,.35);
 }
-.berita-item:hover{ transform:translate(-2px,-2px); box-shadow:8px 8px 0 var(--gold-500); }
-.berita-item-photo{
-  flex:0 0 360px;
-  height:280px;
-  border-radius:12px;
-  overflow:hidden;
-  background:rgba(0,0,0,.25);
-  display:flex; align-items:center; justify-content:center;
+.sp-quote{ position:absolute; top:-36px; display:flex; gap:7px; z-index:3; }
+.sp-quote i{ display:block; width:20px; height:46px; background:#3b4f8f; clip-path:polygon(34% 0,100% 0,66% 100%,0 100%); }
+.sp-quote::after{ content:""; position:absolute; bottom:-14px; width:58px; height:14px; background:#74c9df; }
+.sp-quote.l{ left:-10px; }
+.sp-quote.l::after{ left:-6px; }
+.sp-quote.r{ right:-10px; }
+.sp-quote.r i{ clip-path:polygon(0 0,66% 0,100% 100%,34% 100%); }
+.sp-quote.r::after{ right:-6px; }
+.sp-label{
+  display:inline-block; background:#3f5393; color:#fff;
+  font-family:'Russo One', 'Segoe UI', sans-serif; font-style:italic; font-weight:400;
+  font-size:clamp(1.5rem, 5.4vw, 2.7rem); letter-spacing:.05em; text-transform:uppercase;
+  padding:12px clamp(28px, 9vw, 74px); border-radius:38px 0 38px 0; margin:0 0 30px;
+  text-shadow:0 3px 0 rgba(0,0,0,.18);
 }
-.berita-item-photo img{
-  width:100%; height:100%;
-  object-fit:contain;
-  display:block;
+.sp-label.second{ margin-top:38px; }
+.sp-rows{ display:flex; flex-direction:column; align-items:center; gap:18px; width:100%; }
+.sp-row{ display:flex; justify-content:center; align-items:center; gap:16px; width:100%; }
+.sp-logo{
+  display:flex; align-items:center; justify-content:center; overflow:hidden; flex:0 0 auto;
+  transition:width .25s ease, height .25s ease;
 }
-.berita-item-body{ flex:1; min-width:0; display:flex; flex-direction:column; }
-.berita-kategori{
-  display:inline-block; align-self:flex-start;
-  font-size:.68rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em;
-  color:var(--gold-400); background:rgba(212,175,55,.12); padding:4px 12px; border-radius:999px; margin-bottom:12px;
+.sp-logo.bulat{ border-radius:50%; }
+.sp-logo img{ width:100%; height:100%; object-fit:contain; display:block; }
+.sp-logo.bulat img{ object-fit:cover; border-radius:50%; }
+.sp-logo.empty{
+  border:1.5px dashed rgba(59,79,143,.45); background:rgba(59,79,143,.05);
+  color:#6b7699; font-weight:700; line-height:1.15; text-align:center; padding:3px; letter-spacing:.02em;
 }
-.berita-item-body h3{ margin:0 0 6px; font-size:1.15rem; color:#1a2340; line-height:1.4; }
-.berita-tanggal{ display:block; font-size:.8rem; color:#6b6355; margin-bottom:12px; }
-.berita-item-body p{ margin:0; font-size:.92rem; color:#4d4638; line-height:1.7; }
-.berita-empty{ max-width:520px; margin:0 auto; }
-
-@media (max-width: 760px){
-  .berita-item{ flex-direction:column; }
-  .berita-item-photo{ flex:none; width:100%; height:220px; }
+.sp-hashtag{
+  position:absolute; left:50%; bottom:0; transform:translate(-50%, 50%); z-index:4;
+  background:#72c9e0; color:#1b2a52; font-weight:900; font-size:clamp(.95rem, 3vw, 1.3rem);
+  padding:11px clamp(18px, 5vw, 34px); white-space:nowrap; letter-spacing:.01em;
+  box-shadow:0 8px 18px rgba(0,0,0,.35);
+}
+@media (max-width:560px){
+  .sp-poster{ padding:104px 4.5% 84px; }
+  .sp-card{ padding:52px 3% 66px; }
 }
 
 /* ============ GALERI ============ */
@@ -680,33 +752,8 @@ ul{ margin:0; }
   border-top:1px solid rgba(212,175,55,.15);
 }
 
-/* ============ STRUKTUR LENGKAP (embed) ============ */
-.struktur-wrapper{
-  display:grid;
-  grid-template-columns:320px 1fr;
-  gap:28px;
-  align-items:start;
-}
-.profile-panel{
-  position:sticky;
-  top:96px;
-  background:linear-gradient(180deg, var(--navy-800), var(--navy-900));
-  border:1px solid rgba(212,175,55,.35);
-  border-radius:16px;
-  padding:26px 22px;
-  min-height:420px;
-  box-shadow:0 0 0 1px rgba(212,175,55,.15), 0 8px 22px rgba(0,0,0,.45);
-}
-.profile-empty{
-  display:flex; flex-direction:column; align-items:center; text-align:center;
-  gap:14px; color:var(--text-muted); padding:40px 6px;
-}
-.profile-empty-icon{
-  width:56px; height:56px; border-radius:50%;
-  border:2px dashed rgba(212,175,55,.4);
-  display:flex; align-items:center; justify-content:center;
-  font-size:1.4rem; color:var(--gold-400);
-}
+/* ============ STRUKTUR LENGKAP (bagan + popup profil) ============ */
+.struktur-wrapper{ display:block; }
 .profile-content{ position:relative; animation:fadeIn .35s ease; }
 .profile-close{
   position:absolute; top:-10px; right:-6px;
@@ -872,10 +919,15 @@ ul{ margin:0; }
   color:var(--navy-950);
 }
 
-/* ============ PAPAN PROFIL (SENADA DENGAN PAPAN BAGAN) - PANEL PROFIL ============ */
+/* ============ PAPAN PROFIL (SENADA DENGAN PAPAN BAGAN) - SEKARANG POPUP ============ */
 .profile-panel.sign-board{
   background:transparent; border:none; box-shadow:none;
-  padding:0; min-height:0;
+  min-height:0; position:relative;
+  width:100%; max-width:440px; max-height:92vh;
+  overflow-y:auto; overflow-x:hidden;
+  padding:2px 6px 10px;
+  animation:fadeIn .3s ease;
+  scrollbar-width:thin;
 }
 .sign-hanger{ position:relative; height:32px; }
 .sign-hanger .sign-pin{
@@ -911,16 +963,13 @@ ul{ margin:0; }
   background:radial-gradient(circle at 50% 0%, #ffffff 0%, #f0f1f3 78%);
   border-radius:9px;
   padding:26px 22px;
-  min-height:380px;
   box-shadow:inset 0 10px 22px rgba(0,0,0,.08), inset 0 -10px 22px rgba(0,0,0,.05);
 }
-.sign-frame-inner .profile-empty{ color:#6b7280; }
-.sign-frame-inner .profile-empty-icon{ border-color:rgba(15,28,64,.3); color:var(--navy-800); }
 .sign-frame-inner .profile-content h3{ color:var(--navy-900); }
 .sign-frame-inner .profile-jabatan{ color:#8a6d1f; }
 .sign-frame-inner .profile-section h4{ color:#8a6d1f; border-bottom-color:rgba(15,28,64,.15); }
 .sign-frame-inner .profile-section ul{ color:var(--navy-900); }
-.sign-frame-inner .profile-close{ color:#8b909a; }
+.sign-frame-inner .profile-close{ color:#8b909a; font-size:1.2rem; top:-14px; right:-10px; }
 .sign-frame-inner .profile-close:hover{ color:var(--navy-800); }
 .sign-frame-inner .kadiv-card{ background:rgba(15,28,64,.04); border-color:rgba(15,28,64,.15); }
 .sign-frame-inner .kadiv-card span{ color:var(--navy-900); }
@@ -928,15 +977,40 @@ ul{ margin:0; }
 .sign-frame-inner .anggota-list li:hover{ background:rgba(15,28,64,.06); border-color:rgba(15,28,64,.25); }
 .sign-frame-inner .anggota-list span{ color:var(--navy-900); }
 
-@media (max-width: 980px){
-  .struktur-wrapper{ grid-template-columns:1fr; }
-  .profile-panel{ position:relative; top:0; order:-1; }
+/* ============ POPUP STRUKTUR: tab, visi misi, program kerja ============ */
+.profile-panel.sign-board{ max-width:620px; }
+.profile-tabs{
+  display:flex; gap:6px; margin:0 0 4px; padding:5px;
+  background:rgba(15,28,64,.06); border-radius:999px;
 }
+.profile-tabs[hidden]{ display:none; }
+.profile-tab{
+  flex:1; border:none; background:transparent; cursor:pointer;
+  color:var(--navy-900); font:700 .8rem "Segoe UI",Roboto,Arial,sans-serif; letter-spacing:.02em;
+  padding:9px 8px; border-radius:999px;
+  transition:background .2s ease, color .2s ease;
+}
+.profile-tab:hover{ background:rgba(212,175,55,.2); }
+.profile-tab.active{ background:linear-gradient(180deg,var(--gold-400),var(--gold-500)); color:var(--navy-950); }
+.profile-pane{ animation:fadeIn .3s ease; }
+
+.sign-frame-inner .profile-section p{ margin:0; color:var(--navy-900); font-size:.9rem; line-height:1.65; }
+.sign-frame-inner .profile-section ol{ margin:0; padding-left:20px; color:var(--navy-900); font-size:.9rem; line-height:1.6; }
+.sign-frame-inner .profile-section ol li{ margin-bottom:8px; }
+.sign-frame-inner #profileVisi{ font-style:italic; border-left:3px solid var(--gold-500); padding-left:14px; }
+
+.profile-proker-intro{ margin:16px 0 0; font-size:.88rem; color:#3a4262; line-height:1.6; }
+.sign-frame-inner .proker-list{ margin-top:14px; gap:12px; }
+.sign-frame-inner .proker-item{ background:rgba(15,28,64,.04); border-color:rgba(15,28,64,.12); padding:14px 16px; }
+.sign-frame-inner .proker-item-head h4{ color:var(--navy-900); font-size:.95rem; }
+.sign-frame-inner .proker-pj{ color:#8a6d1f; }
+.sign-frame-inner .proker-tujuan{ color:#3a4262; }
+.sign-frame-inner .proker-waktu{ color:#5b6382; opacity:1; }
+.sign-frame-inner .status-berjalan{ background:rgba(40,160,90,.12); color:#1f7a45; border-color:rgba(40,160,90,.4); }
+.sign-frame-inner .status-comingsoon{ background:rgba(212,175,55,.18); color:#8a6d1f; border-color:rgba(212,175,55,.5); }
 
 /* ============ RESPONSIVE ============ */
 @media (max-width: 900px){
-  .tentang-wrap{ grid-template-columns:1fr; }
-  .tab-buttons{ flex-direction:row; flex-wrap:wrap; }
   .kontak-grid{ grid-template-columns:1fr; }
 }
 @media (max-width: 640px){
@@ -954,9 +1028,208 @@ ul{ margin:0; }
   .hero-content h1{ font-size:2.2rem; }
   .section{ padding:60px 20px; }
 }
+
+/* ============ PENUTUP ============ */
+.pn-wrap{ position:relative; max-width:980px; margin:0 auto; text-align:center; }
+.pn-wrap > *:not(.pn-glow){ position:relative; z-index:1; }
+.pn-glow{
+  position:absolute; left:50%; top:4%; width:min(920px,125%); height:520px; transform:translateX(-50%);
+  pointer-events:none; z-index:0;
+  background:radial-gradient(ellipse at center, rgba(245,185,33,.18), rgba(245,185,33,.06) 42%, transparent 70%);
+  animation:pnBreath 7s ease-in-out infinite;
+}
+@keyframes pnBreath{ 0%,100%{ opacity:.65; transform:translateX(-50%) scale(1); } 50%{ opacity:1; transform:translateX(-50%) scale(1.08); } }
+
+.pn-lead{ margin:0 0 18px; font-style:italic; color:var(--text-muted); letter-spacing:.05em; }
+.pn-big{
+  margin:0 auto; max-width:900px; font-size:clamp(1.65rem, 4.1vw, 2.9rem);
+  line-height:1.28; font-weight:800; letter-spacing:.005em; text-shadow:0 6px 30px rgba(0,0,0,.5);
+}
+.pn-big em{ font-style:normal; color:var(--gold-400); text-shadow:0 0 22px rgba(232,199,102,.45); }
+.pn-gold{
+  background:linear-gradient(100deg,#e8c766 0%,#fff3c4 28%,#d4af37 50%,#fff3c4 72%,#e8c766 100%);
+  background-size:220% 100%; -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent; color:transparent;
+  -webkit-box-decoration-break:clone; box-decoration-break:clone;
+  animation:pnShine 7s linear infinite; text-shadow:none;
+}
+@keyframes pnShine{ to{ background-position:-220% 0; } }
+
+.pn-text{ max-width:720px; margin:36px auto 0; }
+.pn-text p{ margin:0 0 16px; color:#c9d3ea; font-size:1.02rem; line-height:1.85; }
+
+.pn-cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; max-width:960px; margin:44px auto 0; }
+.pn-card{
+  position:relative; padding:28px 22px 24px; border-radius:6px; text-align:center;
+  border:1px solid rgba(53,195,243,.28);
+  background:radial-gradient(rgba(53,195,243,.08) 1px, transparent 1.6px) 0 0/18px 18px, linear-gradient(180deg, rgba(7,17,42,.97), rgba(3,8,22,.98));
+  box-shadow:0 0 22px rgba(14,143,198,.14), inset 0 0 36px rgba(14,143,198,.06), 0 12px 26px rgba(0,0,0,.45);
+}
+.pn-card::before{ content:""; position:absolute; left:0; right:0; top:0; height:2px; border-radius:6px 6px 0 0; background:linear-gradient(90deg,#35c3f3,#f5b921); }
+.pn-card:hover{ border-color:rgba(53,195,243,.6); box-shadow:0 0 34px rgba(14,143,198,.3), inset 0 0 36px rgba(14,143,198,.1), 0 12px 26px rgba(0,0,0,.5); }
+.pn-no{
+  display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; margin-bottom:14px; border-radius:50%;
+  font:800 .8rem "Segoe UI",Roboto,Arial,sans-serif; color:var(--navy-950);
+  background:linear-gradient(180deg,var(--gold-400),var(--gold-500)); box-shadow:0 0 0 4px rgba(212,175,55,.15); transition:box-shadow .25s ease;
+}
+.pn-card:hover .pn-no{ box-shadow:0 0 0 4px rgba(212,175,55,.25), 0 0 16px rgba(245,185,33,.7); }
+.pn-card p{ margin:0; font-size:.98rem; line-height:1.65; color:#dbe6f7; }
+.pn-card b{ color:var(--gold-400); }
+
+/* muncul saat di-scroll (hanya aktif kalau JS jalan) */
+.pn-js .pn-reveal{
+  opacity:0; transform:translateY(26px); filter:blur(6px);
+  transition:opacity .9s ease, transform .9s ease, filter .9s ease; transition-delay:var(--d,0s);
+}
+.pn-js .pn-reveal.in{ opacity:1; transform:none; filter:none; }
+
+@media (max-width:780px){
+  .pn-cards{ grid-template-columns:1fr; max-width:460px; }
+}
+/* --- pesan bergilir dari pengurus (opsi D) --- */
+.pn-msgwrap{ max-width:820px; margin:64px auto 0; }
+.pn-msg-title{ margin:0 0 18px; font-family:'Caveat',cursive; font-size:1.9rem; color:var(--gold-400); text-shadow:0 0 16px rgba(232,199,102,.35); }
+.pn-msgcard{
+  position:relative; display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:10px;
+  padding:26px 18px; border-radius:6px; text-align:left;
+  border:1px solid rgba(53,195,243,.32);
+  background:radial-gradient(rgba(53,195,243,.08) 1px, transparent 1.6px) 0 0/18px 18px, linear-gradient(180deg, rgba(7,17,42,.97), rgba(3,8,22,.98));
+  box-shadow:0 0 26px rgba(14,143,198,.16), inset 0 0 44px rgba(14,143,198,.07), 0 14px 30px rgba(0,0,0,.5);
+}
+.pn-msgcard::before{ content:"\201C"; position:absolute; left:74px; top:2px; font:900 6rem/1 Georgia,serif; color:rgba(245,185,33,.16); pointer-events:none; }
+.pn-msgbody{ min-width:0; padding:0 8px; }
+.pn-who{ display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+.pn-who.pn-in{ animation:pnPop .5s ease; }
+@keyframes pnPop{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+.pn-av{ width:60px; height:60px; flex:0 0 60px; border-radius:50%; object-fit:cover; background:var(--navy-700); border:2px solid var(--gold-500); box-shadow:0 0 0 4px rgba(212,175,55,.14); }
+.pn-whotext{ display:flex; flex-direction:column; min-width:0; }
+.pn-whotext b{ font-size:1.02rem; color:var(--text-light); }
+.pn-whotext span{ font-size:.74rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--gold-400); line-height:1.35; }
+.pn-quote{ margin:0; min-height:5.4em; font-size:1.12rem; line-height:1.8; color:#dbe6f7; }
+.pn-cursor{ display:inline-block; width:2px; height:1.15em; margin-left:3px; vertical-align:-.2em; background:var(--gold-400); animation:pnBlink 1s steps(1) infinite; }
+@keyframes pnBlink{ 50%{ opacity:0; } }
+.pn-arrow{
+  width:42px; height:42px; border-radius:50%; cursor:pointer; flex:0 0 auto;
+  border:1.5px solid rgba(53,195,243,.5); background:rgba(53,195,243,.06); color:var(--gold-400);
+  font:700 1.6rem/1 "Segoe UI",Roboto,Arial,sans-serif; padding:0 0 3px;
+  transition:background .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.pn-arrow:hover{ background:var(--gold-500); color:var(--navy-950); box-shadow:0 0 16px rgba(245,185,33,.5); }
+.pn-arrow:focus-visible{ outline:3px solid var(--gold-100); outline-offset:3px; }
+.pn-bar{ height:2px; margin:16px auto 0; max-width:100%; background:rgba(53,195,243,.15); border-radius:2px; overflow:hidden; }
+.pn-bar i{ display:block; height:100%; width:0; background:linear-gradient(90deg,#35c3f3,#f5b921); }
+.pn-dots{ display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:16px; }
+.pn-dot{ width:9px; height:9px; padding:0; border:none; border-radius:999px; cursor:pointer; background:rgba(169,179,207,.35); transition:width .3s ease, background .3s ease; }
+.pn-dot:hover{ background:rgba(232,199,102,.7); }
+.pn-dot.on{ width:26px; background:var(--gold-500); }
+.pn-dot:focus-visible{ outline:2px solid var(--gold-100); outline-offset:3px; }
+.pn-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+@media (max-width:780px){
+  .pn-msgcard{ grid-template-columns:1fr; padding:22px 16px 18px; }
+  .pn-msgcard::before{ left:14px; }
+  .pn-arrow{ display:none; }
+  .pn-quote{ font-size:1.02rem; min-height:7.2em; }
+  .pn-av{ width:52px; height:52px; flex-basis:52px; }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .pn-glow, .pn-gold{ animation:none; }
+}
+</style>
+<!-- ===== DESAIN BARU TAMPILAN AWAL ===== -->
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;900&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+  html{ scroll-padding-top:90px; }
+  /* navbar melayang */
+  .navbar{ position:fixed; top:12px; left:16px; right:16px; padding:8px 10px 8px 14px; border:1px solid rgba(53,195,243,.45); border-radius:999px; background:rgba(6,12,31,.82); backdrop-filter:blur(12px); box-shadow:0 0 28px rgba(53,195,243,.25); }
+  .navbar-title h1{ font-family:'Unbounded',sans-serif; font-size:.9rem; }
+  .navbar-logo{ box-shadow:0 0 14px #35c3f3; }
+  .navbar-menu{ gap:4px; }
+  .navbar-menu a{ padding:9px 15px; border:0; border-radius:999px; transition:background .2s, color .2s, transform .2s; }
+  .navbar-menu a:hover{ background:rgba(53,195,243,.16); transform:translateY(-2px); }
+  .navbar-menu a.active{ background:linear-gradient(90deg,#f5b921,#ffe27a); color:#060c1f; box-shadow:0 0 18px rgba(245,185,33,.6); }
+  #hxProg{ position:fixed; top:0; left:0; height:3px; width:0; z-index:250; background:linear-gradient(90deg,#35c3f3,#f5b921); box-shadow:0 0 10px #f5b921; }
+  /* tampilan awal */
+  .hero{ height:auto; min-height:100vh; padding:110px 0 90px; }
+  .hero-overlay{ background:linear-gradient(105deg, rgba(6,12,31,.95) 25%, rgba(10,38,114,.65) 65%, rgba(6,12,31,.5)), linear-gradient(transparent 75%, var(--navy-950)); }
+  .hero-content.hx{ display:grid; grid-template-columns:1.4fr 1fr; align-items:center; gap:40px; width:100%; max-width:1200px; padding:0 28px; text-align:left; }
+  .hx .hx-tag{ display:inline-block; margin:0 0 20px; padding:8px 16px; border-radius:999px; border:1px solid #35c3f3; font-size:.75rem; font-weight:800; letter-spacing:.18em; text-transform:uppercase; color:#8fe0ff; }
+  .hx h1{ margin:0; font-family:'Unbounded',Impact,sans-serif; font-weight:900; font-size:clamp(2.1rem,6.4vw,5rem); line-height:1.08; letter-spacing:-.02em; }
+  .hx h1 span{ display:block; color:#ffd24a; text-shadow:4px 4px 0 #0e8fc6, 0 0 40px rgba(245,185,33,.5); }
+  .hx .hx-ajak{ margin:14px 0; font-family:'Caveat',cursive; font-weight:700; font-size:clamp(2rem,4.5vw,3rem); transform:rotate(-3deg); }
+  .hx .hx-teks{ max-width:500px; margin:0 0 28px; line-height:1.75; color:#dbe6f7; }
+  .hx-btn{ display:inline-flex; align-items:center; gap:14px; padding:10px 10px 10px 26px; border-radius:999px; background:#ffd24a; color:#060c1f; font:900 .9rem 'Unbounded',sans-serif; box-shadow:0 6px 0 #0e8fc6; transition:transform .15s, box-shadow .15s; }
+  .hx-btn:hover{ transform:translateY(3px); box-shadow:0 3px 0 #0e8fc6; }
+  .hx-btn i{ display:grid; place-items:center; width:40px; height:40px; border-radius:50%; background:#060c1f; color:#ffd24a; font-style:normal; animation:hxLoncat 1s ease-in-out infinite alternate; }
+  .hx-kanan{ display:flex; justify-content:center; }
+  .hx-orbit{ position:relative; width:min(340px,70vw); aspect-ratio:1; padding:28px; }
+  .hx-orbit img{ width:100%; height:100%; border-radius:50%; object-fit:cover; box-shadow:0 0 70px rgba(53,195,243,.6); }
+  .hx-orbit::before, .hx-orbit::after{ content:""; position:absolute; inset:0; border-radius:50%; border:3px solid transparent; border-top-color:#ffd24a; border-bottom-color:#35c3f3; animation:hxPutar 6s linear infinite; }
+  .hx-orbit::after{ inset:13px; border-style:dashed; animation-direction:reverse; animation-duration:11s; }
+  .hx-pita{ position:absolute; z-index:2; bottom:26px; left:-2%; width:104%; overflow:hidden; transform:rotate(-1.5deg); background:#ffd24a; color:#060c1f; padding:10px 0; white-space:nowrap; font:900 .95rem 'Unbounded',sans-serif; text-transform:uppercase; }
+  .hx-pita div{ display:inline-flex; animation:hxJalan 24s linear infinite; }
+  @keyframes hxJalan{ to{ transform:translateX(-50%); } }
+  @keyframes hxPutar{ to{ transform:rotate(360deg); } }
+  @keyframes hxLoncat{ to{ transform:translateY(4px); } }
+  @media (max-width:1020px){
+    .navbar{ border-radius:22px; }
+    .navbar-toggle{ display:block; }
+    .navbar-menu{ display:none; position:absolute; top:calc(100% + 8px); left:0; right:0; flex-direction:column; padding:10px; background:#0a1330; border:1px solid rgba(53,195,243,.45); border-radius:20px; }
+    .navbar-menu.open{ display:flex; }
+  }
+  @media (max-width:780px){
+    .hero-content.hx{ grid-template-columns:1fr; text-align:center; gap:24px; padding:0 18px; }
+    .hx-kanan{ order:-1; }
+    .hx-orbit{ width:190px; padding:20px; }
+    .hx .hx-teks{ margin-left:auto; margin-right:auto; }
+  }
+  @media (prefers-reduced-motion:reduce){ .hx-orbit::before, .hx-orbit::after, .hx-pita div, .hx-btn i{ animation:none; } }
+</style>
+<!-- ===== NAVBAR & FONT BARU ===== -->
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Anton&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+  /* navbar gaya panel kontrol */
+  .navbar{ top:0; left:0; right:0; padding:0 28px; min-height:72px; border:0; border-radius:0; background:linear-gradient(180deg,rgba(6,12,31,.97),rgba(10,19,48,.92)); box-shadow:0 8px 30px rgba(0,0,0,.45); }
+  .navbar::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:2px; background:linear-gradient(90deg,transparent,#35c3f3 25%,#f5b921 75%,transparent); }
+  .navbar-logo{ width:46px; height:46px; box-shadow:0 0 0 2px #f5b921; }
+  .navbar-title h1{ font:700 1.15rem 'Chakra Petch',sans-serif; letter-spacing:.12em; }
+  .navbar-title span{ font-family:'Chakra Petch',sans-serif; color:#8fe0ff; }
+  .navbar-menu{ gap:6px; }
+  .navbar-menu a, .navbar-menu a:hover{ transform:none; }
+  .navbar-menu a{ padding:9px 16px; border-radius:0; font:600 .85rem 'Chakra Petch',sans-serif; letter-spacing:.1em; text-transform:uppercase; clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px); }
+  .navbar-menu a:hover{ background:rgba(53,195,243,.2); color:#8fe0ff; }
+  .navbar-menu a.active{ background:#f5b921; color:#060c1f; box-shadow:none; }
+  /* font tampilan awal */
+  .hx h1{ font-family:'Anton',Impact,sans-serif; font-weight:400; font-size:clamp(3.2rem,9vw,7.5rem); line-height:1.02; letter-spacing:.02em; }
+  .hx .hx-ajak{ font-family:'Permanent Marker',cursive; font-weight:400; font-size:clamp(1.5rem,3.6vw,2.4rem); color:#8fe0ff; }
+  .hx .hx-tag, .hx .hx-teks, .hx-btn, .hx-pita{ font-family:'Chakra Petch',sans-serif; }
+  .hx .hx-teks{ font-size:1.1rem; font-weight:500; }
+  .hx-btn{ font-weight:700; font-size:1.05rem; text-transform:uppercase; letter-spacing:.08em; }
+  .hx-pita{ font-weight:700; font-size:1.1rem; }
+  .section-heading h2{ font-family:'Anton',Impact,sans-serif; font-weight:400; letter-spacing:.08em; font-size:2.4rem; }
+  @media (max-width:1020px){
+    .navbar{ padding:0 16px; border-radius:0; }
+    .navbar-menu{ top:100%; border-radius:0 0 16px 16px; }
+  }
+</style>
+<!-- ===== JUDUL AWAL: versi rapi ===== -->
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  .hx .hx-tag, .hx h1, .hx .hx-ajak, .hx .hx-teks, .hx-btn{ font-family:'Sora',sans-serif; }
+  .hx h1{ font-weight:800; font-size:clamp(2.4rem,6vw,4.8rem); line-height:1.1; letter-spacing:-.03em; }
+  .hx h1 span{ color:transparent; background:linear-gradient(90deg,#ffd24a,#ffefb0 45%,#35c3f3); -webkit-background-clip:text; background-clip:text; text-shadow:none; padding-bottom:.08em; }
+  .hx .hx-ajak{ display:flex; align-items:center; gap:14px; margin:14px 0 18px; transform:none; font-weight:600; font-size:clamp(1.05rem,2.2vw,1.5rem); color:#fff; }
+  .hx-ajak::before{ content:""; width:44px; height:3px; flex:none; background:#ffd24a; box-shadow:0 0 12px #ffd24a; }
+  .hx .hx-teks{ font-weight:400; font-size:1rem; line-height:1.85; color:#b9c6e4; }
+  .hx-btn{ font-weight:600; font-size:.95rem; text-transform:none; letter-spacing:0; }
+  @media (max-width:780px){ .hx .hx-ajak{ justify-content:center; } }
 </style>
 </head>
 <body>
+
+  <!-- FILTER KAPUR (dipakai papan Sejarah) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="sjRough"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/></filter></svg>
 
   <!-- NAVBAR -->
   <header class="navbar">
@@ -971,9 +1244,9 @@ ul{ margin:0; }
       <a href="#hero" class="active">Beranda</a>
       <a href="#tentang">Tentang</a>
       <a href="#struktur">Struktur</a>
-      <a href="#program">Program Kerja</a>
-      <a href="#berita">Berita</a>
       <a href="#galeri">Galeri</a>
+      <a href="#mubes">Mubes</a>
+      <a href="#sponsor">Sponsor</a>
       <a href="#kontak">Kontak</a>
     </nav>
     <button class="navbar-toggle" id="navbarToggle" aria-label="Menu">&#9776;</button>
@@ -986,13 +1259,19 @@ ul{ margin:0; }
       <div class="hero-slide" style="background-image:url('hero3.jpg')"></div>
     </div>
     <div class="hero-overlay"></div>
-    <div class="hero-content">
-      <img src="logo.jpg" alt="Logo HMTE UMRAH" class="hero-logo" onerror="this.style.display='none'">
-      <h1>HMTE UMRAH</h1>
-      <p>Himpunan Mahasiswa Teknik Elektro</p>
-      <p class="hero-slogan">Kontribusi tiada henti &bull; Melangkah bersama &bull; Menyongsong masa depan</p>
-      <a href="#tentang" class="btn-gold">Selengkapnya</a>
+    <div class="hero-content hx">
+      <div class="hx-kiri">
+        <p class="hx-tag">⚡ Kabinet periode 2026</p>
+        <h1>NYALAKAN<span>CERITAMU</span></h1>
+        <p class="hx-ajak">bareng HMTE UMRAH</p>
+        <p class="hx-teks">Di balik kabel, rumus, dan begadang praktikum, ada satu rumah yang terus menyala. Scroll, dan kenalan dengan kami.</p>
+        <a href="#tentang" class="hx-btn">Gas, kenalan! <i>↓</i></a>
+      </div>
+      <div class="hx-kanan">
+        <div class="hx-orbit"><img src="logo.jpg" alt="Logo HMTE UMRAH" onerror="this.style.display='none'"></div>
+      </div>
     </div>
+    <div class="hx-pita" aria-hidden="true"><div><span>Solid ⚡ Berkarya ⚡ Berdampak ⚡ Satu Arus Satu Rumah ⚡&nbsp;</span><span>Solid ⚡ Berkarya ⚡ Berdampak ⚡ Satu Arus Satu Rumah ⚡&nbsp;</span><span>Solid ⚡ Berkarya ⚡ Berdampak ⚡ Satu Arus Satu Rumah ⚡&nbsp;</span><span>Solid ⚡ Berkarya ⚡ Berdampak ⚡ Satu Arus Satu Rumah ⚡&nbsp;</span></div></div>
   </section>
 
   <!-- TENTANG -->
@@ -1003,109 +1282,79 @@ ul{ margin:0; }
       <p>Mengenal lebih dekat sejarah, arah, dan nilai yang dipegang oleh Himpunan Mahasiswa Teknik Elektro UMRAH.</p>
     </div>
 
-    <div class="tentang-wrap">
-      <div class="tab-buttons">
-        <button class="tab-btn active" data-tab="sejarah">Sejarah</button>
-        <button class="tab-btn" data-tab="visi">Visi</button>
-        <button class="tab-btn" data-tab="misi">Misi</button>
-        <button class="tab-btn" data-tab="logo">Logo &amp; Filosofi</button>
+    <!-- MIND MAP -->
+    <div class="mindmap">
+
+      <svg class="mm-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M33 26 Q40 28 43 38"/>
+        <path d="M67 26 Q60 28 57 38"/>
+        <path d="M33 74 Q40 72 43 62"/>
+        <path d="M67 74 Q60 72 57 62"/>
+      </svg>
+
+      <div class="mm-node mm-visi">
+        <h3>Visi</h3>
+        <p>Menjadi organisasi kemahasiswaan yang aktif, inovatif, kritis dan berwawasan kebangsaan yang berorientasi intelektual muda dalam proses pembangunan daerah berbasis teknologi dan kemaritiman.</p>
       </div>
 
-      <div class="tab-panels">
-        <div class="tab-panel active" id="tab-sejarah">
-          <h3>Sejarah</h3>
-          <p>HMTE UMRAH didirikan di Tanjungpinang pada 23 November 2011. HMTE UMRAH berkedudukan di Tanjungpinang dan bersekretariat di Fakultas Teknik dan Teknologi Kemaritiman kampus Universitas Maritim Raja Ali Haji Senggarang. HMTE merupakan sebuah organisasi yang tidak hanya berfokus pada pengembangan akademis dan karier anggotanya, tetapi juga pada terciptanya rasa kebersamaan dan kekeluargaan yang mendalam antar sesama mahasiswa Teknik Elektro. Sebelum berdiri sendiri, kegiatan kemahasiswaan Teknik Elektro sempat bernaung di bawah BEM FT (Kampus 1, Batam) dan Himpunan Mahasiswa Jurusan (Kampus 1, Tanjungpinang), sebelum akhirnya HMTE resmi terbentuk sebagai himpunan tersendiri.</p>
+      <div class="mm-center">
+        <div class="mm-logo">
+          <img src="logo.jpg" alt="Logo HMTE UMRAH" onerror="this.style.display='none'">
+        </div>
+        <div class="mm-center-title">HMTE UMRAH</div>
+        <div class="mm-center-sub">Himpunan Mahasiswa Teknik Elektro</div>
+      </div>
 
-          <div class="sejarah-scene">
-            <div class="sejarah-lamp">
-              <span class="lamp-cord"></span>
-              <span class="lamp-shade"></span>
-              <span class="lamp-bulb"></span>
-            </div>
-            <span class="lamp-glow"></span>
-            <h4 class="sejarah-signage">Sejarah Kepengurusan HMTE</h4>
-            <div class="sejarah-frame">
-              <div class="sejarah-board" id="sejarahTimeline">
-                <svg id="sejarahConnector"></svg>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="tab-panel" id="tab-visi">
-          <h3>Visi</h3>
-          <p>Menjadi organisasi kemahasiswaan yang aktif, inovatif, kritis dan berwawasan kebangsaan yang berorientasi intelektual muda dalam proses pembangunan daerah berbasis teknologi dan kemaritiman.</p>
-        </div>
-        <div class="tab-panel" id="tab-misi">
-          <h3>Misi</h3>
-          <ul>
-            <li>Menambah wawasan anggota HMTE dengan diadakannya pelatihan dasar kepemimpinan.</li>
-            <li>Membangun identitas, solidaritas, dan integritas mahasiswa Teknik Elektro.</li>
-            <li>Mewujudkan Regenerasi pergerakan untuk mewujudkan keseteraan Hak dan Kewajiban mahasiswa.</li>
-            <li>Mewujudkan loyalitas mahasiswa Teknik Elektro yang visioner dan ideologis.</li>
-            <li>Mempelopori dan memelihara kerjasama mahasiswa Teknik Elektro dalam menyelesaikan setiap permasalahan di kampus.</li>
-            <li>Meningkatkan kualitas HMTE yang aktif, inovatif, kritis dan berwawasan kebangsaan.</li>
-          </ul>
-        </div>
-        <div class="tab-panel" id="tab-logo">
-          <h3>Logo &amp; Filosofi</h3>
-          <div class="logo-filosofi">
-            <img src="logo.jpg" alt="Logo HMTE UMRAH" onerror="this.style.display='none'">
-            <p style="flex:1; min-width:220px;">Logo HMTE UMRAH menggambarkan sebuah organisasi mahasiswa yang berlandaskan ilmu pengetahuan, teknologi, dan semangat kemaritiman. Roda gigi melambangkan dunia keteknikan, antena melambangkan perkembangan teknologi komunikasi, simbol daur ulang mencerminkan kepedulian terhadap lingkungan, sedangkan perahu layar menunjukkan identitas Universitas Maritim Raja Ali Haji sebagai perguruan tinggi berbasis kemaritiman. Seluruh elemen tersebut dipadukan dalam bentuk lingkaran sebagai simbol persatuan, kebersamaan, dan komitmen seluruh anggota HMTE UMRAH dalam berkarya, berinovasi, dan memberikan kontribusi positif bagi masyarakat.</p>
-          </div>
+      <div class="mm-node mm-misi">
+        <h3>Misi</h3>
+        <ol>
+          <li>Menambah wawasan anggota HMTE dengan diadakannya pelatihan dasar kepemimpinan.</li>
+          <li>Membangun identitas, solidaritas, dan integritas mahasiswa Teknik Elektro.</li>
+          <li>Mewujudkan Regenerasi pergerakan untuk mewujudkan keseteraan Hak dan Kewajiban mahasiswa.</li>
+          <li>Mewujudkan loyalitas mahasiswa Teknik Elektro yang visioner dan ideologis.</li>
+          <li>Mempelopori dan memelihara kerjasama mahasiswa Teknik Elektro dalam menyelesaikan setiap permasalahan di kampus.</li>
+          <li>Meningkatkan kualitas HMTE yang aktif, inovatif, kritis dan berwawasan kebangsaan.</li>
+        </ol>
+      </div>
+
+      <div class="mm-node mm-sejarah">
+        <h3>Sejarah Singkat</h3>
+        <p>HMTE UMRAH didirikan di Tanjungpinang pada 23 November 2011 dan bersekretariat di Fakultas Teknik dan Teknologi Kemaritiman, kampus Universitas Maritim Raja Ali Haji Senggarang. Sebelum berdiri sendiri, kegiatan kemahasiswaan Teknik Elektro sempat bernaung di bawah BEM FT (Kampus 1, Batam) dan Himpunan Mahasiswa Jurusan (Kampus 1, Tanjungpinang). HMTE tidak hanya berfokus pada pengembangan akademik dan karier anggota, tetapi juga pada rasa kebersamaan dan kekeluargaan antar mahasiswa Teknik Elektro.</p>
+        <a class="mm-link" href="#sejarah-kepengurusan">Lihat urutan Ketua Umum &darr;</a>
+      </div>
+
+      <div class="mm-node mm-logo-node">
+        <h3>Filosofi Logo</h3>
+        <p>Roda gigi melambangkan dunia keteknikan, antena melambangkan perkembangan teknologi komunikasi, simbol daur ulang mencerminkan kepedulian terhadap lingkungan, dan perahu layar menunjukkan identitas Universitas Maritim Raja Ali Haji sebagai perguruan tinggi berbasis kemaritiman. Seluruh elemen dipadukan dalam bentuk lingkaran sebagai simbol persatuan, kebersamaan, dan komitmen seluruh anggota HMTE UMRAH dalam berkarya, berinovasi, dan memberikan kontribusi positif bagi masyarakat.</p>
+      </div>
+
+    </div>
+
+    <!-- SEJARAH KEPENGURUSAN -->
+    <div class="sejarah-scene" id="sejarah-kepengurusan">
+      <div class="sejarah-lamp">
+        <span class="lamp-cord"></span>
+        <span class="lamp-shade"></span>
+        <span class="lamp-bulb"></span>
+      </div>
+      <span class="lamp-glow"></span>
+      <h4 class="sejarah-signage">Sejarah Kepengurusan HMTE</h4>
+      <div class="sejarah-frame">
+        <div class="sejarah-board" id="sejarahTimeline">
+          <svg id="sejarahConnector"></svg>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- STRUKTUR PREVIEW -->
+  <!-- STRUKTUR -->
   <section class="section alt-bg" id="struktur">
     <div class="section-heading">
       <h2>STRUKTUR KEPENGURUSAN</h2>
       <div class="divider"><span></span><i></i><span></span></div>
-      <p>Mengenal susunan pengurus HMTE UMRAH, mulai dari Ketua Umum hingga setiap divisi.</p>
+      <p>Mengenal susunan pengurus HMTE UMRAH. Klik salah satu kotak untuk melihat profil, penjelasan divisi, dan program kerjanya.</p>
     </div>
     <main class="struktur-wrapper">
-      <aside class="profile-panel sign-board" id="profilePanel">
-        <div class="sign-hanger">
-          <span class="sign-string string-left"></span>
-          <span class="sign-string string-right"></span>
-          <span class="sign-pin"></span>
-        </div>
-        <div class="sign-frame">
-          <div class="sign-frame-inner">
-            <div class="profile-empty" id="profileEmpty">
-              <div class="profile-empty-icon">&#9776;</div>
-              <p>Silakan klik salah satu kotak jabatan pada bagan untuk menampilkan foto dan tugasnya di sini.</p>
-            </div>
-
-            <div class="profile-content" id="profileContent" hidden>
-              <button class="profile-close" id="profileClose" aria-label="Tutup">&#10005;</button>
-
-              <div class="profile-photo-wrap" id="profilePhotoWrap">
-                <img id="profilePhoto" src="" alt="Foto">
-              </div>
-              <h3 id="profileNama">-</h3>
-              <span class="profile-jabatan" id="profileJabatan">-</span>
-
-              <div class="profile-section" id="profileTugasSection">
-                <h4>Tugas &amp; Tanggung Jawab</h4>
-                <ul id="profileTugas"></ul>
-              </div>
-
-              <div class="profile-section" id="profileDivisiSection" hidden>
-                <h4>Kepala Divisi</h4>
-                <div class="kadiv-card">
-                  <img id="kadivPhoto" src="" alt="Foto Kadiv">
-                  <span id="kadivNama">-</span>
-                </div>
-                <h4>Anggota</h4>
-                <ul class="anggota-list" id="profileAnggota"></ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </aside>
-
       <section class="chart-panel screen-board">
         <div class="screen-hanger">
           <span class="hanger-string string-left"></span>
@@ -1143,90 +1392,79 @@ ul{ margin:0; }
     </main>
   </section>
 
-  <!-- PROGRAM KERJA -->
-  <section class="section" id="program">
-    <div class="section-heading">
-      <h2>PROGRAM KERJA</h2>
-      <div class="divider"><span></span><i></i><span></span></div>
-      <p>Program kerja HMTE UMRAH periode 2026-2027. Klik salah satu kartu untuk melihat rincian kegiatan, penanggung jawab, dan statusnya.</p>
-    </div>
-    <div class="program-grid">
-      <div class="program-card" data-id="ketua-wakil">
-        <div class="program-icon">👑</div>
-        <h3>Ketua &amp; Wakil Ketua Umum</h3>
-        <p>Program strategis lintas divisi untuk penguatan organisasi dan kesejahteraan anggota.</p>
+  <!-- POPUP PROFIL STRUKTUR (profil + visi misi + program kerja) -->
+  <div class="modal-overlay" id="profileOverlay">
+    <aside class="profile-panel sign-board" id="profilePanel" role="dialog" aria-modal="true">
+      <div class="sign-hanger">
+        <span class="sign-string string-left"></span>
+        <span class="sign-string string-right"></span>
+        <span class="sign-pin"></span>
       </div>
-      <div class="program-card" data-id="sekretaris">
-        <div class="program-icon">🗂️</div>
-        <h3>Sekretaris Umum</h3>
-        <p>Mengelola administrasi, arsip, dan jadwal kegiatan organisasi.</p>
-      </div>
-      <div class="program-card" data-id="bendahara">
-        <div class="program-icon">💰</div>
-        <h3>Bendahara Umum</h3>
-        <p>Mengelola keuangan organisasi secara transparan dan akuntabel.</p>
-      </div>
-      <div class="program-card" data-id="divisi-publikasi">
-        <div class="program-icon">🎨</div>
-        <h3>Publikasi, Informasi &amp; Dokumentasi</h3>
-        <p>Mengelola media sosial, desain visual, dan dokumentasi seluruh kegiatan organisasi.</p>
-      </div>
-      <div class="program-card" data-id="divisi-kewirausahaan">
-        <div class="program-icon">💼</div>
-        <h3>Kewirausahaan</h3>
-        <p>Mengembangkan unit usaha dan program kewirausahaan sebagai sumber dana organisasi.</p>
-      </div>
-      <div class="program-card" data-id="divisi-akademik">
-        <div class="program-icon">📚</div>
-        <h3>Pengembangan Akademik &amp; Profesi</h3>
-        <p>Mengadakan kegiatan penunjang akademik dan pengembangan kompetensi profesi anggota.</p>
-      </div>
-      <div class="program-card" data-id="divisi-sdm">
-        <div class="program-icon">🤝</div>
-        <h3>Pengembangan Sumber Daya Mahasiswa</h3>
-        <p>Membina kualitas anggota melalui program kaderisasi dan pelatihan kepemimpinan.</p>
-      </div>
-      <div class="program-card" data-id="divisi-relasi">
-        <div class="program-icon">🌐</div>
-        <h3>Relasi &amp; Kemitraan</h3>
-        <p>Menjalin kerja sama dan membangun jejaring dengan mitra internal maupun eksternal.</p>
-      </div>
-      <div class="program-card" data-id="divisi-abdisos">
-        <div class="program-icon">❤️</div>
-        <h3>Abdi Sosial &amp; Masyarakat</h3>
-        <p>Melaksanakan program pengabdian dan kepedulian terhadap masyarakat sekitar kampus.</p>
-      </div>
-      <div class="program-card" data-id="divisi-hubinternal">
-        <div class="program-icon">🏠</div>
-        <h3>Hubungan Internal &amp; Kesejahteraan Anggota</h3>
-        <p>Menjaga hubungan dan kesejahteraan anggota serta menjadi wadah aspirasi internal.</p>
-      </div>
-    </div>
-  </section>
+      <div class="sign-frame">
+        <div class="sign-frame-inner">
+          <div class="profile-content" id="profileContent">
+            <button class="profile-close" id="profileClose" aria-label="Tutup">&#10005;</button>
 
-  <!-- MODAL DETAIL PROGRAM KERJA -->
-  <div class="modal-overlay" id="prokerModalOverlay">
-    <div class="modal-box">
-      <button class="modal-close" id="prokerModalClose" aria-label="Tutup">&#10005;</button>
-      <h3 id="prokerModalTitle">-</h3>
-      <p class="modal-subtitle" id="prokerModalDesc">-</p>
-      <div class="proker-list" id="prokerModalList"></div>
-    </div>
+            <div class="profile-photo-wrap" id="profilePhotoWrap">
+              <img id="profilePhoto" src="" alt="Foto">
+            </div>
+            <h3 id="profileNama">-</h3>
+            <span class="profile-jabatan" id="profileJabatan">-</span>
+
+            <div class="profile-tabs" id="profileTabs">
+              <button type="button" class="profile-tab" data-tab="profil">Profil</button>
+              <button type="button" class="profile-tab" data-tab="visi">Visi &amp; Misi</button>
+              <button type="button" class="profile-tab" data-tab="proker">Program Kerja</button>
+            </div>
+
+            <!-- TAB PROFIL -->
+            <div class="profile-pane" id="pane-profil">
+              <div class="profile-section" id="profileDeskripsiSection" hidden>
+                <h4>Tentang Divisi</h4>
+                <p id="profileDeskripsi"></p>
+              </div>
+
+              <div class="profile-section" id="profileTugasSection">
+                <h4>Tugas &amp; Tanggung Jawab</h4>
+                <ul id="profileTugas"></ul>
+              </div>
+
+              <div class="profile-section" id="profileDivisiSection" hidden>
+                <h4>Kepala Divisi</h4>
+                <div class="kadiv-card">
+                  <img id="kadivPhoto" src="" alt="Foto Kadiv">
+                  <span id="kadivNama">-</span>
+                </div>
+                <h4>Anggota</h4>
+                <ul class="anggota-list" id="profileAnggota"></ul>
+              </div>
+            </div>
+
+            <!-- TAB VISI & MISI (khusus Ketua Umum) -->
+            <div class="profile-pane" id="pane-visi" hidden>
+              <div class="profile-section">
+                <h4>Visi</h4>
+                <p id="profileVisi"></p>
+              </div>
+              <div class="profile-section">
+                <h4>Misi</h4>
+                <ol id="profileMisi"></ol>
+              </div>
+            </div>
+
+            <!-- TAB PROGRAM KERJA -->
+            <div class="profile-pane" id="pane-proker" hidden>
+              <p class="profile-proker-intro" id="prokerIntro"></p>
+              <div class="proker-list" id="profileProker"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
   </div>
 
-  <!-- BERITA -->
-  <section class="section alt-bg" id="berita">
-    <div class="section-heading">
-      <h2>BERITA</h2>
-      <div class="divider"><span></span><i></i><span></span></div>
-      <p>Kabar seputar kegiatan, seminar, lomba, dan pengabdian HMTE UMRAH.</p>
-    </div>
-    <div class="berita-tabs" id="beritaTabs"></div>
-    <div class="berita-feed" id="beritaFeed"></div>
-  </section>
-
   <!-- GALERI -->
-  <section class="section" id="galeri">
+  <section class="section alt-bg" id="galeri">
     <div class="section-heading">
       <h2>GALERI</h2>
       <div class="divider"><span></span><i></i><span></span></div>
@@ -1234,6 +1472,673 @@ ul{ margin:0; }
     </div>
     <div class="galeri-panel active" id="galeri-foto">
       <div class="polaroid-grid" id="polaroidGrid"></div>
+    </div>
+  </section>
+
+  <!-- PENUTUP -->
+  <section class="section" id="penutup">
+    <div class="section-heading">
+      <h2>PENUTUP</h2>
+      <div class="divider"><span></span><i></i><span></span></div>
+    </div>
+
+    <div class="pn-wrap" id="pnWrap">
+      <div class="pn-glow"></div>
+
+      <p class="pn-lead pn-reveal">Akhir kata, kami percaya bahwa</p>
+      <h3 class="pn-big pn-reveal" style="--d:.15s">HMTE UMRAH bukan sekadar organisasi, melainkan <em>rumah</em> bagi seluruh mahasiswa Teknik Elektro untuk <span class="pn-gold">tumbuh, belajar, berkarya, dan berkembang bersama.</span></h3>
+
+      <div class="pn-text">
+        <p class="pn-reveal" style="--d:.1s">Oleh karena itu, mari terus bergandengan tangan, mempererat solidaritas, saling menghargai, serta menjaga semangat kekeluargaan dalam setiap langkah dan perjuangan.</p>
+        <p class="pn-reveal" style="--d:.25s">Dengan kebersamaan, komitmen, dan kerja sama, mari kita wujudkan HMTE UMRAH yang semakin solid, profesional, dan berdaya guna, serta mampu memberikan manfaat nyata bagi seluruh anggota maupun masyarakat luas.</p>
+      </div>
+
+      <div class="pn-cards">
+        <div class="pn-card pn-reveal" style="--d:.05s"><span class="pn-no">01</span><p>Setiap perbedaan hendaknya menjadi <b>kekuatan</b>.</p></div>
+        <div class="pn-card pn-reveal" style="--d:.2s"><span class="pn-no">02</span><p>Setiap tantangan menjadi <b>pembelajaran</b>.</p></div>
+        <div class="pn-card pn-reveal" style="--d:.35s"><span class="pn-no">03</span><p>Setiap langkah menjadi bagian dari perjalanan menuju <b>HMTE yang lebih baik</b>.</p></div>
+      </div>
+
+      <!-- PESAN BERGILIR DARI PENGURUS (efek ketik) -->
+      <div class="pn-msgwrap pn-reveal" style="--d:.1s">
+        <p class="pn-msg-title">Pesan dari kami semua</p>
+        <div class="pn-msgcard" id="pnMsg">
+          <button type="button" class="pn-arrow" id="pnPrev" aria-label="Pesan sebelumnya">&#8249;</button>
+          <div class="pn-msgbody">
+            <div class="pn-who" id="pnWhoBox">
+              <img class="pn-av" id="pnAv" alt="">
+              <div class="pn-whotext"><b id="pnWho"></b><span id="pnPeran"></span></div>
+            </div>
+            <p class="pn-quote"><span id="pnTyped"></span><i class="pn-cursor" aria-hidden="true"></i></p>
+          </div>
+          <button type="button" class="pn-arrow" id="pnNext" aria-label="Pesan berikutnya">&#8250;</button>
+        </div>
+        <div class="pn-bar"><i id="pnBar"></i></div>
+        <div class="pn-dots" id="pnDots"></div>
+        <p class="pn-sr" id="pnSr" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       REKAPITULASI MUSYAWARAH BESAR HMTE 2026  (setelah Galeri, sebelum Sponsor)
+       ===================================================================== -->
+  <style>
+  @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@700;800&display=swap');
+
+  /* ---------- POSTER ---------- */
+  /* Semua ukuran memakai cqw (persen lebar poster) supaya skalanya
+     selalu sama persis di HP maupun laptop. */
+  .mb-poster{
+    position:relative;
+    width:100%; max-width:840px; margin:0 auto;
+    aspect-ratio:736/920;
+    container-type:inline-size;
+    overflow:hidden;
+    border-radius:12px;
+    border:1px solid rgba(212,175,55,.35);
+    box-shadow:0 26px 60px rgba(0,0,0,.55);
+    background:
+      radial-gradient(55% 28% at 88% 6%, rgba(150,200,255,.5), transparent 70%),
+      radial-gradient(60% 30% at 12% 34%, rgba(40,120,255,.55), transparent 72%),
+      radial-gradient(70% 25% at 20% 66%, rgba(30,100,235,.6), transparent 70%),
+      linear-gradient(105deg,#0a2672 0%,#123a9a 38%,#1b52c4 72%,#3a78dc 100%);
+  }
+  .mb-poster::before{
+    content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+    background:
+      linear-gradient(90deg, transparent 0 91%, rgba(210,228,255,.7) 100%),
+      linear-gradient(90deg, transparent 0 6.6%, rgba(255,255,255,.14) 6.7% 7.1%, transparent 7.2%),
+      linear-gradient(90deg, transparent 0 9.4%, rgba(255,255,255,.07) 9.5% 9.8%, transparent 9.9%);
+  }
+  .mb-poster::after{
+    content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+    background:
+      repeating-linear-gradient(112deg, rgba(255,255,255,.055) 0 1px, transparent 1px 9px),
+      repeating-linear-gradient(68deg, rgba(255,255,255,.035) 0 1px, transparent 1px 23px),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.35'/></svg>");
+    opacity:.8;
+  }
+
+  /* ---------- ANIMASI ELEKTRO (canvas di latar poster) ---------- */
+  .mb-fx{ position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+
+  /* ---------- KERTAS BUKU SPIRAL ---------- */
+  .mb-paper{
+    position:absolute; left:29%; top:53%; width:92%; height:90%;
+    z-index:1; transform:rotate(-19deg); transform-origin:0 0;
+    border-radius:4px;
+    background:
+      linear-gradient(rgba(70,60,120,.22) 1px, transparent 1px) 0 0/3.3cqw 3.3cqw,
+      linear-gradient(90deg, rgba(70,60,120,.22) 1px, transparent 1px) 0 0/3.3cqw 3.3cqw,
+      linear-gradient(160deg,#c6c0dc,#9d97bb 60%,#8a84a9);
+    box-shadow:0 2cqw 4cqw rgba(0,0,20,.45);
+  }
+  .mb-rings{
+    position:absolute; left:-2.6cqw; top:3%; bottom:0; width:5.2cqw;
+    background:radial-gradient(ellipse 48% 30% at 50% 50%, transparent 0 52%, #e4e1ee 56% 70%, #6f6a8c 76%, transparent 80%) 0 0/100% 4.4cqw repeat-y;
+    filter:drop-shadow(.2cqw .3cqw .3cqw rgba(0,0,0,.4));
+  }
+
+  /* ---------- JUDUL ---------- */
+  .mb-title{ position:absolute; inset:0; z-index:6; pointer-events:none; }
+  .mb-title > *{ position:absolute; color:#fff; white-space:nowrap; }
+  .mb-box{ border:1px solid rgba(255,255,255,.8); }
+  .mb-box::before{
+    content:""; position:absolute; inset:-.6cqw; pointer-events:none;
+    background:
+      linear-gradient(#fff,#fff) 0 0/1.2cqw 1.2cqw no-repeat,
+      linear-gradient(#fff,#fff) 100% 0/1.2cqw 1.2cqw no-repeat,
+      linear-gradient(#fff,#fff) 0 100%/1.2cqw 1.2cqw no-repeat,
+      linear-gradient(#fff,#fff) 100% 100%/1.2cqw 1.2cqw no-repeat;
+  }
+  .mb-t1{
+    left:5cqw; top:7cqw; transform:rotate(-8deg);
+    padding:1.6cqw 3cqw;
+    font-family:'Poppins','Segoe UI',sans-serif; font-weight:800;
+    font-size:calc(5.2cqw * var(--fit,1)); line-height:1; letter-spacing:.01em;
+    text-shadow:0 .4cqw 1.2cqw rgba(0,0,0,.45);
+  }
+  .mb-t1::after{
+    content:""; position:absolute; inset:-1.4cqw -2.2cqw;
+    border:1px solid rgba(255,255,255,.55); transform:rotate(3.5deg);
+  }
+  .mb-t2{
+    left:4cqw; top:21cqw; transform:rotate(-8deg);
+    padding:.8cqw 2.6cqw 1.4cqw;
+    font-family:'Great Vibes','Brush Script MT',cursive; font-weight:400;
+    font-size:calc(7.2cqw * var(--fit,1)); line-height:1.1;
+    text-shadow:0 .4cqw 1.4cqw rgba(0,0,0,.5);
+  }
+  .mb-t3{
+    left:12cqw; top:37cqw;
+    padding:1.3cqw 2.4cqw;
+    font-family:'Poppins','Segoe UI',sans-serif; font-weight:700;
+    font-size:calc(3.4cqw * var(--fit,1)); line-height:1; letter-spacing:.03em;
+  }
+  .mb-t3 em{ font-family:'Great Vibes',cursive; font-weight:400; font-style:normal; font-size:1.4em; line-height:1; letter-spacing:0; margin-left:.6cqw; }
+
+  /* ---------- POLAROID ---------- */
+  .mb-slot{ position:absolute; z-index:2; margin:0; }
+  .mb-slot:hover{ z-index:5; }
+  .mb-polaroid{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column;
+    padding:2.4cqw 2.4cqw 0;
+    background:linear-gradient(180deg,#ffffff 0%,#f6f4fb 52%,#cdc7e0 100%);
+    border-radius:.7cqw;
+    box-shadow:0 1.6cqw 2.8cqw rgba(0,0,18,.5), 0 .2cqw .6cqw rgba(0,0,0,.3);
+    transform:rotate(var(--r,0deg));
+    transform-origin:50% 0;
+    animation:mbSway 6.5s ease-in-out infinite;
+    animation-delay:var(--d,0s);
+    transition:transform .35s ease, box-shadow .35s ease;
+  }
+  .mb-polaroid::after{
+    content:""; position:absolute; right:0; bottom:0; width:3.2cqw; height:3.2cqw;
+    background:linear-gradient(135deg, transparent 50%, rgba(60,50,110,.22) 50%);
+    border-bottom-right-radius:.7cqw;
+  }
+  .mb-slot.has-img .mb-polaroid{ cursor:zoom-in; }
+  .mb-slot:hover .mb-polaroid{
+    animation:none; transform:rotate(0deg) scale(1.05);
+    box-shadow:0 2.4cqw 4cqw rgba(0,0,18,.6);
+  }
+  @keyframes mbSway{
+    0%,100%{ transform:rotate(calc(var(--r,0deg) - .7deg)); }
+    50%    { transform:rotate(calc(var(--r,0deg) + .7deg)); }
+  }
+  .mb-photo{
+    flex:1; position:relative; overflow:hidden;
+    background:#16275a;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);
+  }
+  .mb-photo img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+  .mb-photo.empty{
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    background:
+      repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 1.2cqw, transparent 1.2cqw 2.4cqw),
+      linear-gradient(160deg,#1c357a,#0f1f4d);
+    color:rgba(255,255,255,.75);
+    font:700 2.3cqw/1.2 'Poppins','Segoe UI',sans-serif;
+  }
+  .mb-photo.empty::before{ content:"\1F4F7\A" attr(data-label); white-space:pre; }
+  .mb-cap{
+    height:17%; display:flex; align-items:center; justify-content:center; text-align:center;
+    padding:0 1cqw; color:#2a2f48;
+    font:700 2.7cqw/1.05 'Caveat',cursive;
+  }
+
+  /* ---------- BENANG & PAKU ---------- */
+  .mb-strings{
+    position:absolute; inset:0; width:100%; height:100%;
+    z-index:3; pointer-events:none;
+    filter:drop-shadow(0 .3cqw .35cqw rgba(0,0,0,.45));
+  }
+  .mb-string{
+    fill:none; stroke:#d8222c; stroke-width:2.6; stroke-linecap:butt;
+    stroke-dasharray:1; stroke-dashoffset:0;
+  }
+  .mb-pin{
+    position:absolute; z-index:4;
+    width:4.4cqw; height:4.4cqw; margin:-2.2cqw 0 0 -2.2cqw;
+    border-radius:50%;
+    background:radial-gradient(circle at 34% 30%, #ffb3ad 0 6%, #f0444c 22%, #c51a24 58%, #7a0910 100%);
+    box-shadow:.5cqw .9cqw 1cqw rgba(0,0,0,.45), inset -.3cqw -.4cqw .6cqw rgba(60,0,0,.5);
+  }
+  .mb-pin::before{
+    content:""; position:absolute; left:20%; top:13%; width:32%; height:20%;
+    background:rgba(255,255,255,.7); border-radius:50%; filter:blur(.2cqw);
+    transform:rotate(-30deg);
+  }
+  .mb-pin::after{
+    content:""; position:absolute; left:52%; top:88%; width:.45cqw; height:2.6cqw;
+    background:linear-gradient(#d3d7de,#6a6f78);
+    transform:rotate(-28deg); transform-origin:top center;
+  }
+  .mb-pin-main{ width:7cqw; height:7cqw; margin:-3.5cqw 0 0 -3.5cqw; }
+  .mb-pin-main::after{ height:4cqw; width:.7cqw; }
+
+  /* ---------- LIGHTBOX ---------- */
+  .mb-lightbox{
+    position:fixed; inset:0; z-index:300;
+    display:none; align-items:center; justify-content:center;
+    padding:24px; background:rgba(5,9,22,.88); backdrop-filter:blur(4px);
+  }
+  .mb-lightbox.open{ display:flex; }
+  .mb-lightbox figure{
+    position:relative; margin:0; max-width:min(92vw,980px);
+    background:linear-gradient(180deg,#fff,#f1eff8 70%,#cdc7e0);
+    padding:14px 14px 0; border-radius:4px;
+    box-shadow:0 30px 80px rgba(0,0,0,.6);
+    animation:fadeIn .3s ease;
+  }
+  .mb-lightbox img{ display:block; max-width:100%; max-height:74vh; margin:0 auto; }
+  .mb-lightbox figcaption{
+    font-family:'Caveat',cursive; font-weight:700; font-size:1.7rem;
+    color:#2a2f48; text-align:center; padding:12px 8px 16px; min-height:1.5em;
+  }
+  .mb-lb-close{
+    position:absolute; top:-14px; right:-14px; width:34px; height:34px;
+    border:none; border-radius:50%; cursor:pointer;
+    background:var(--gold-500); color:var(--navy-950); font-size:1rem; font-weight:800;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .mb-polaroid{ animation:none; transform:rotate(var(--r,0deg)); }
+  }
+  </style>
+
+  <section class="section" id="mubes">
+    <div class="section-heading">
+      <h2>REKAPITULASI MUBES</h2>
+      <div class="divider"><span></span><i></i><span></span></div>
+      <p>Rekapitulasi dokumentasi Musyawarah Besar HMTE UMRAH 2026. Klik foto untuk memperbesar.</p>
+    </div>
+
+    <div class="mb-poster" id="mubesPoster">
+
+      <canvas class="mb-fx" id="mubesFx" aria-hidden="true"></canvas>
+
+      <div class="mb-paper"><span class="mb-rings"></span></div>
+
+      <!-- JUDUL: teks bisa kamu ganti di sini -->
+      <div class="mb-title">
+        <div class="mb-t1 mb-box">Rekapitulasi</div>
+        <div class="mb-t2 mb-box">Musyawarah Besar</div>
+        <div class="mb-t3 mb-box">HMTE <em>2026</em></div>
+      </div>
+
+      <!-- 6 SLOT FOTO (isi foto lewat array mubesFoto di bagian script) -->
+      <figure class="mb-slot" style="left:61.14%;top:6.74%;width:34.65%;height:29.89%;--r:6deg;--d:-1s">
+        <div class="mb-polaroid"><div class="mb-photo"></div><figcaption class="mb-cap"></figcaption></div>
+      </figure>
+      <figure class="mb-slot" style="left:30.57%;top:38.37%;width:34.65%;height:20.65%;--r:-17deg;--d:-3s">
+        <div class="mb-polaroid"><div class="mb-photo"></div><figcaption class="mb-cap"></figcaption></div>
+      </figure>
+      <figure class="mb-slot" style="left:70.92%;top:44.35%;width:23.37%;height:20.43%;--r:3deg;--d:-2s">
+        <div class="mb-polaroid"><div class="mb-photo"></div><figcaption class="mb-cap"></figcaption></div>
+      </figure>
+      <figure class="mb-slot" style="left:47.83%;top:62.5%;width:16.98%;height:15%;--r:7deg;--d:-4.5s">
+        <div class="mb-polaroid"><div class="mb-photo"></div><figcaption class="mb-cap"></figcaption></div>
+      </figure>
+      <figure class="mb-slot" style="left:9.51%;top:65.22%;width:38.72%;height:33.15%;--r:-4deg;--d:-5s">
+        <div class="mb-polaroid"><div class="mb-photo"></div><figcaption class="mb-cap"></figcaption></div>
+      </figure>
+      <figure class="mb-slot" style="left:63.86%;top:74.5%;width:36%;height:22.3%;--r:5deg;--d:-2.5s">
+        <div class="mb-polaroid"><div class="mb-photo"></div><figcaption class="mb-cap"></figcaption></div>
+      </figure>
+
+      <!-- BENANG MERAH (koordinat sama dengan posisi paku) -->
+      <svg class="mb-strings" viewBox="0 0 736 920" aria-hidden="true">
+        <path class="mb-string" pathLength="1" d="M66 326 L615 65"/>
+        <path class="mb-string" pathLength="1" d="M66 326 L333 367"/>
+        <path class="mb-string" pathLength="1" d="M333 367 L620 410"/>
+        <path class="mb-string" pathLength="1" d="M66 326 L445 582"/>
+        <path class="mb-string" pathLength="1" d="M66 326 L167 612"/>
+        <path class="mb-string" pathLength="1" d="M66 326 L617 737"/>
+      </svg>
+
+      <!-- PAKU -->
+      <span class="mb-pin mb-pin-main" style="left:8.97%;top:35.43%"></span>
+      <span class="mb-pin" style="left:83.56%;top:7.07%"></span>
+      <span class="mb-pin" style="left:45.24%;top:39.89%"></span>
+      <span class="mb-pin" style="left:84.24%;top:44.57%"></span>
+      <span class="mb-pin" style="left:60.46%;top:63.26%"></span>
+      <span class="mb-pin" style="left:22.69%;top:66.52%"></span>
+      <span class="mb-pin" style="left:83.83%;top:80.11%"></span>
+    </div>
+  </section>
+
+  <script>
+  (() => {
+    /* =====================================================
+       FOTO MUBES — tinggal ganti path "src" dan isi "cap" (keterangan, boleh kosong).
+       Urutan: 1 = kanan atas, 2 = tengah kiri, 3 = kanan tengah,
+               4 = kecil di tengah, 5 = kiri bawah, 6 = kanan bawah.
+       Kalau file belum ada, otomatis tampil kotak "Foto 1", "Foto 2", dst.
+       Foto landscape (mendatar) paling pas.
+       ===================================================== */
+    const mubesFoto = [
+      { src: "mubes/pimsid.png", cap: "Presidium Sidang" },
+      { src: "mubes/pembukaan.jpg", cap: "Pembukaan" },
+      { src: "mubes/fun.png", cap: "" },
+      { src: "mubes/hehe.png", cap: "lelah" },
+      { src: "mubes/buketum.png", cap: "Buketum Baru " },
+      { src: "mubes/last.png", cap: "Penutupan" }
+    ];
+
+    const poster = document.getElementById("mubesPoster");
+    if (!poster) return;
+
+    /* ---------- Lightbox ---------- */
+    const lb = document.createElement("div");
+    lb.className = "mb-lightbox";
+    lb.innerHTML = '<figure><button class="mb-lb-close" aria-label="Tutup">&#10005;</button><img alt=""><figcaption></figcaption></figure>';
+    document.body.appendChild(lb);
+    const lbImg = lb.querySelector("img");
+    const lbCap = lb.querySelector("figcaption");
+    const tutupLb = () => lb.classList.remove("open");
+    lb.addEventListener("click", e => { if (e.target === lb) tutupLb(); });
+    lb.querySelector(".mb-lb-close").addEventListener("click", tutupLb);
+    document.addEventListener("keydown", e => { if (e.key === "Escape") tutupLb(); });
+
+    /* ---------- Pasang foto ke tiap slot ---------- */
+    poster.querySelectorAll(".mb-slot").forEach((slot, i) => {
+      const data = mubesFoto[i] || {};
+      const photo = slot.querySelector(".mb-photo");
+      photo.dataset.label = "Foto " + (i + 1);
+      slot.querySelector(".mb-cap").textContent = data.cap || "";
+
+      const kosong = () => {
+        photo.innerHTML = "";
+        photo.classList.add("empty");
+        slot.classList.remove("has-img");
+      };
+
+      if (data.src) {
+        const img = new Image();
+        img.alt = data.cap || ("Dokumentasi Mubes HMTE 2026 - " + (i + 1));
+        img.loading = "lazy";
+        img.onerror = kosong;
+        img.src = data.src;
+        photo.appendChild(img);
+        slot.classList.add("has-img");
+      } else {
+        kosong();
+      }
+
+      slot.addEventListener("click", () => {
+        if (!slot.classList.contains("has-img")) return;
+        lbImg.src = data.src;
+        lbImg.alt = data.cap || "";
+        lbCap.textContent = data.cap || "";
+        lb.classList.add("open");
+      });
+    });
+
+    /* ---------- Judul: otomatis mengecil kalau terlalu lebar, supaya tidak menimpa foto ----------
+       Angka kedua = lebar maksimum judul dalam % lebar poster. Kecilkan kalau masih mepet foto. */
+    const BATAS_JUDUL = [[".mb-t1", 50], [".mb-t2", 47], [".mb-t3", 40]];
+    function sesuaikanJudul(){
+      const lebarPoster = poster.clientWidth;
+      if (!lebarPoster) return;
+      BATAS_JUDUL.forEach(([sel, maks]) => {
+        const el = poster.querySelector(sel);
+        if (!el) return;
+        el.style.setProperty("--fit", 1);
+        for (let i = 0; i < 4; i++) {
+          const lebar = el.offsetWidth / lebarPoster * 100;
+          if (lebar <= maks) break;
+          const f = parseFloat(el.style.getPropertyValue("--fit")) || 1;
+          el.style.setProperty("--fit", (f * maks / lebar * 0.97).toFixed(3));
+        }
+      });
+    }
+    sesuaikanJudul();
+    window.addEventListener("load", sesuaikanJudul);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(sesuaikanJudul);
+    window.addEventListener("resize", sesuaikanJudul);
+
+    /* ---------- Animasi elektro di latar poster ----------
+       - jalur PCB dengan "elektron" emas yang berlari, lalu memercik di ujung jalur
+       - rumus kelistrikan melayang pelan dan memudar
+       - gelombang sinus ala osiloskop
+       - kerangka chip IC
+       Warna mengikuti latar: biru muda (cyan) dan emas HMTE. Berhenti otomatis saat poster di luar layar. */
+    (() => {
+      const cv = document.getElementById("mubesFx");
+      if (!cv || !cv.getContext) return;
+      const ctx = cv.getContext("2d");
+      const CY = "150,205,255", GD = "245,185,33";
+      const RUMUS = ["V = I·R", "P = V·I", "ΣI = 0", "Z = R + jX", "XL = 2πfL", "τ = R·C",
+                     "f = 1/T", "ω = 2πf", "Q = C·V", "E = ½CV²", "ε = −dΦ/dt",
+                     "Vout = Vin·R₂/(R₁+R₂)", "A ⊕ B", "I = ΔQ/Δt", "XC = 1/(2πfC)", "Φ = B·A"];
+      const diam = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const acak = (a, b) => a + Math.random() * (b - a);
+
+      let W = 0, H = 0, S = 1;
+      let jalur = [], chip = [], teks = [], percik = [];
+      let raf = 0, last = 0, tampil = false;
+
+      function buatTeks(f, awal){
+        f.s = RUMUS[Math.floor(Math.random() * RUMUS.length)];
+        f.x = (Math.random() < .75 ? acak(.03, .5) : acak(.03, .88)) * W;
+        f.y = acak(.06, .92) * H;
+        f.vy = acak(3, 8) * S;
+        f.size = W * acak(.024, .034);
+        f.life = acak(7, 12);
+        f.age = awal ? acak(0, f.life) : 0;
+        f.rot = acak(-.1, .1);
+        f.gold = Math.random() < .3;
+      }
+
+      function bangun(){
+        const g = W / 24;
+        jalur = []; chip = []; percik = [];
+        for (let n = 0; n < 10; n++){
+          let x = Math.round(acak(1, 23)) * g;
+          let y = Math.round(acak(1, H / g - 1)) * g;
+          const pts = [[x, y]];
+          let horiz = Math.random() < .5;
+          const seg = 3 + Math.floor(Math.random() * 3);
+          for (let k = 0; k < seg; k++){
+            const len = Math.round(acak(2, 6)) * g;
+            let sign = Math.random() < .5 ? -1 : 1;
+            if (horiz){
+              if (x + sign * len < g || x + sign * len > W - g) sign = -sign;
+              x = Math.min(W - g, Math.max(g, x + sign * len));
+            } else {
+              if (y + sign * len < g || y + sign * len > H - g) sign = -sign;
+              y = Math.min(H - g, Math.max(g, y + sign * len));
+            }
+            pts.push([x, y]);
+            horiz = !horiz;
+          }
+          const cum = [0];
+          for (let i = 1; i < pts.length; i++){
+            cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+          }
+          const total = cum[cum.length - 1];
+          if (total < g) continue;
+          jalur.push({ pts, cum, total, off: Math.random() * total, v: acak(.09, .18) * W, lastD: 0 });
+        }
+        for (let n = 0; n < 3; n++){
+          chip.push({ x: acak(.04, .5) * W, y: acak(.05, .5) * H, w: g * 4, h: g * 2.4 });
+        }
+        teks = Array.from({ length: 10 }, () => { const f = {}; buatTeks(f, true); return f; });
+      }
+
+      function titik(j, d){
+        let i = 1;
+        while (i < j.cum.length - 1 && j.cum[i] < d) i++;
+        const a = j.pts[i - 1], b = j.pts[i];
+        const u = (d - j.cum[i - 1]) / ((j.cum[i] - j.cum[i - 1]) || 1);
+        return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+      }
+
+      function gelombang(t){
+        const lebar = W * .62;
+        // [posisi y, amplitudo, jumlah siklus, warna, transparansi, kecepatan]
+        [[.27, .022, 5, CY, .22, 1.6], [.27, .016, 7, GD, .17, -2.2]].forEach(([yc, amp, siklus, warna, a, sp]) => {
+          const gr = ctx.createLinearGradient(0, 0, lebar, 0);
+          gr.addColorStop(0, `rgba(${warna},0)`);
+          gr.addColorStop(.25, `rgba(${warna},${a})`);
+          gr.addColorStop(.75, `rgba(${warna},${a})`);
+          gr.addColorStop(1, `rgba(${warna},0)`);
+          ctx.strokeStyle = gr;
+          ctx.lineWidth = Math.max(1, S * 1.6);
+          ctx.beginPath();
+          for (let x = 0; x <= lebar; x += 5){
+            const y = H * yc + H * amp * Math.sin(2 * Math.PI * siklus * x / W + t * sp);
+            x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+          }
+          ctx.stroke();
+        });
+      }
+
+      function frame(t){
+        ctx.clearRect(0, 0, W, H);
+        gelombang(t);
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.lineWidth = Math.max(1, S * 1.4);
+
+        // kerangka chip IC
+        chip.forEach(c => {
+          ctx.strokeStyle = `rgba(${CY},.2)`;
+          ctx.strokeRect(c.x, c.y, c.w, c.h);
+          for (let i = 0; i < 5; i++){
+            const px = c.x + (i + .5) * c.w / 5;
+            ctx.beginPath();
+            ctx.moveTo(px, c.y); ctx.lineTo(px, c.y - S * 7);
+            ctx.moveTo(px, c.y + c.h); ctx.lineTo(px, c.y + c.h + S * 7);
+            ctx.stroke();
+          }
+        });
+
+        // jalur rangkaian + elektron berjalan
+        jalur.forEach(j => {
+          ctx.strokeStyle = `rgba(${CY},.2)`;
+          ctx.lineWidth = Math.max(1, S * 1.4);
+          ctx.beginPath();
+          j.pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+          ctx.stroke();
+          [j.pts[0], j.pts[j.pts.length - 1]].forEach(([x, y]) => {
+            ctx.beginPath(); ctx.arc(x, y, S * 3.4, 0, 6.283); ctx.stroke();
+          });
+
+          const d0 = (j.off + j.v * t) % j.total;
+          if (d0 < j.lastD){
+            const e = j.pts[j.pts.length - 1];
+            percik.push({ x: e[0], y: e[1], t0: t });
+          }
+          j.lastD = d0;
+
+          for (let k = 7; k >= 0; k--){
+            let d = d0 - k * S * 5;
+            if (d < 0) d += j.total;
+            const [x, y] = titik(j, d);
+            const a = 1 - k / 8;
+            ctx.fillStyle = `rgba(${k ? CY : "255,226,140"},${.15 + .75 * a})`;
+            if (k === 0){ ctx.shadowColor = `rgba(${GD},.95)`; ctx.shadowBlur = 12 * S; }
+            ctx.beginPath(); ctx.arc(x, y, S * (1.2 + 1.6 * a), 0, 6.283); ctx.fill();
+            ctx.shadowBlur = 0;
+          }
+        });
+
+        // percikan listrik di ujung jalur
+        percik = percik.filter(p => t - p.t0 < .8);
+        percik.forEach(p => {
+          const u = (t - p.t0) / .8;
+          ctx.strokeStyle = `rgba(${GD},${.7 * (1 - u)})`;
+          ctx.lineWidth = Math.max(1, S * 1.6);
+          ctx.beginPath(); ctx.arc(p.x, p.y, S * (4 + 26 * u), 0, 6.283); ctx.stroke();
+        });
+
+        // rumus melayang
+        teks.forEach(f => {
+          const a = Math.sin(Math.PI * Math.min(1, f.age / f.life)) * .38;
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(f.rot);
+          ctx.font = `600 ${f.size}px Poppins, "Courier New", monospace`;
+          ctx.fillStyle = `rgba(${f.gold ? GD : CY},${a})`;
+          ctx.fillText(f.s, 0, 0);
+          ctx.restore();
+        });
+      }
+
+      function ukur(){
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = poster.clientWidth; H = poster.clientHeight;
+        if (!W || !H) return;
+        S = W / 736;
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        bangun();
+        if (diam || !tampil) frame(1);
+      }
+
+      function loop(ms){
+        if (!tampil) return;
+        const t = ms / 1000;
+        const dt = Math.min(.05, Math.max(0, t - last));
+        last = t;
+        teks.forEach(f => {
+          f.age += dt;
+          f.y -= f.vy * dt;
+          if (f.age > f.life) buatTeks(f, false);
+        });
+        frame(t);
+        raf = requestAnimationFrame(loop);
+      }
+
+      ukur();
+      if (window.ResizeObserver) new ResizeObserver(ukur).observe(poster);
+      else window.addEventListener("resize", ukur);
+
+      if (!diam && "IntersectionObserver" in window){
+        new IntersectionObserver(([e]) => {
+          tampil = e.isIntersecting;
+          cancelAnimationFrame(raf);
+          if (tampil){ last = performance.now() / 1000; raf = requestAnimationFrame(loop); }
+        }, { threshold: .05 }).observe(poster);
+      }
+    })();
+
+    /* ---------- Animasi masuk (GSAP, kalau tersedia) ---------- */
+    window.addEventListener("load", () => {
+      if (!window.gsap || !window.ScrollTrigger) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      gsap.registerPlugin(ScrollTrigger);
+
+      const q = s => poster.querySelectorAll(s);
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: poster, start: "top 70%", once: true }
+      });
+
+      tl.from(q(".mb-title > *"), { y: 30, opacity: 0, duration: .7, stagger: .15, ease: "power3.out" })
+        .from(q(".mb-paper"), { opacity: 0, x: 60, duration: .8, ease: "power2.out" }, "<")
+        .from(q(".mb-slot"), { y: -90, opacity: 0, scale: .85, duration: .75, stagger: .16, ease: "back.out(1.5)" }, "-=.3")
+        .from(q(".mb-pin"), { scale: 0, duration: .45, stagger: .1, ease: "back.out(3)" }, "<.35")
+        .from(q(".mb-string"), { strokeDashoffset: 1, duration: .9, stagger: .12, ease: "power2.inOut" }, "<.2");
+    });
+  })();
+  </script>
+  <!-- ===================== AKHIR SECTION MUBES ===================== -->
+
+  <!-- SPONSOR & MEDIA PARTNER -->
+  <section class="section" id="sponsor">
+    <div class="section-heading">
+      <h2>TERIMA KASIH</h2>
+      <div class="divider"><span></span><i></i><span></span></div>
+      <p>Terima kasih sebesar-besarnya kepada seluruh sponsor dan media partner yang telah mendukung setiap kegiatan HMTE UMRAH.</p>
+    </div>
+
+    <div class="sp-poster">
+      <span class="sp-shape tl"></span>
+      <span class="sp-shape tr"></span>
+      <span class="sp-shape band-l"></span>
+      <span class="sp-wave"></span>
+
+      <div class="sp-pill">
+        <img src="logo.jpg" alt="Logo HMTE UMRAH" onerror="this.style.display='none'">
+        <span>HMTE UMRAH</span>
+      </div>
+
+      <div class="sp-card">
+        <div class="sp-quote l"><i></i><i></i></div>
+        <div class="sp-quote r"><i></i><i></i></div>
+
+        <div class="sp-label">Sponsor</div>
+        <div class="sp-rows" id="sponsorRows"></div>
+
+        <div class="sp-label second">Media Partner</div>
+        <div class="sp-rows" id="mediaRows"></div>
+
+        <div class="sp-hashtag">#HMTEUMRAH2026</div>
+      </div>
     </div>
   </section>
 
@@ -1340,18 +2245,6 @@ setInterval(() => {
   slides[slideIndex].classList.add("active");
 }, 5000);
 
-// ---------- Tentang tabs ----------
-const tabBtns = document.querySelectorAll(".tab-btn");
-const tabPanels = document.querySelectorAll(".tab-panel");
-tabBtns.forEach(btn => {
-  btn.addEventListener("click", () => {
-    tabBtns.forEach(b => b.classList.remove("active"));
-    tabPanels.forEach(p => p.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-  });
-});
-
 /* ============ STRUKTUR KEPENGURUSAN (data & interaksi) ============ */
 //    Ganti "foto" dengan path gambar asli (mis. "foto/ketua.jpg")
 //    Placeholder di bawah otomatis membuat avatar inisial.
@@ -1368,6 +2261,13 @@ const dataJabatan = {
       "Mengkoordinasikan seluruh divisi dan pengurus.",
       "Mewakili organisasi dalam hubungan internal maupun eksternal kampus.",
       "Menyampaikan laporan pertanggungjawaban di akhir masa kepengurusan."
+    ],
+    visi: "Mewujudkan Himpunan Mahasiswa Teknik Elektro sebagai rumah kekeluargaan yang terbuka, saling menyapa, dan saling mendampingi serta ruang tumbuh yang membentuk karakter, keberanian bertindak, dan kepercayaan diri anggota untuk berkarya nyata.",
+    misi: [
+      "Menyelaraskan program kerja yang sejalan dengan kemahasiswaan mencakup Tridharma Perguruan Tinggi.",
+      "Membangun budaya komunikasi yang terbuka di seluruh pengurus serta warga Teknik Elektro.",
+      "Memberi ruang tanggung jawab dan karya nyata bagi anggota, bukan sekadar formalitas.",
+      "Menjaga keberlanjutan himpunan secara realistis."
     ]
   },
   "wakil": {
@@ -1462,7 +2362,7 @@ const dataJabatan = {
       { nama: "Rizky Kurniawan", foto: "foto2/PSDM/kii.jpg" },
       { nama: "Muhammad Rizkie", foto: "foto2/PSDM/kie.jpg" },
       { nama: "Daniel Saputra Laia", foto: "foto2/PSDM/daniel.jpg" },
-         { nama: "Sativa Crismalia Pandiangan", foto: "foto2/PSDM/tiva.jpg" },
+      { nama: "Sativa Crismalia Pandiangan", foto: "foto2/PSDM/tiva.jpg" },
     ]
   },
   "divisi-relasi": {
@@ -1489,7 +2389,6 @@ const dataJabatan = {
     kadiv: { nama: "Putri Amelia", foto: "foto/ABDIMAS/amel.jpg" },
     anggota: [
       { nama: "Anissa Wulandari", foto: "foto/ABDIMAS/wulan.jpg" },
-      { nama: "Adji Muhamad Ilham", foto: "" }
     ]
   },
   "divisi-hubinternal": {
@@ -1504,7 +2403,6 @@ const dataJabatan = {
     anggota: [
       { nama: "Siti Fatima", foto: "foto/HIKA/shima.jpg" },
       { nama: "Febrianus Ario", foto: "foto/HIKA/edo.jpg" },
-      { nama: "Juni Hook M. R. Manurung", foto: "" }
     ]
   }
 };
@@ -1512,8 +2410,6 @@ const dataJabatan = {
 // ------------------------------------------------
 // 2. UTIL: avatar placeholder (dipakai jika field foto kosong)
 // ------------------------------------------------
-// Encode SVG jadi data-URL dengan aman untuk karakter apapun (termasuk
-// nama dengan tanda baca/karakter khusus) tanpa memakai btoa() yang mudah error.
 function svgKeDataUrl(svg){
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
@@ -1562,12 +2458,17 @@ function avatarPlaceholderMedium(nama){
   return svgKeDataUrl(svg);
 }
 
+// Pasang foto; kalau file tidak ditemukan otomatis diganti avatar inisial
+function setFoto(img, src, nama){
+  img.onerror = () => { img.onerror = null; img.src = avatarPlaceholder(nama); };
+  img.src = src || avatarPlaceholder(nama);
+}
+
 // ------------------------------------------------
 // 3. ELEMEN DOM
 // ------------------------------------------------
 const boxes = document.querySelectorAll(".org-box");
-const profileEmpty = document.getElementById("profileEmpty");
-const profileContent = document.getElementById("profileContent");
+const profileOverlay = document.getElementById("profileOverlay");
 const profileClose = document.getElementById("profileClose");
 
 const profilePhotoWrap = document.getElementById("profilePhotoWrap");
@@ -1582,47 +2483,38 @@ const kadivNama = document.getElementById("kadivNama");
 const profileAnggota = document.getElementById("profileAnggota");
 
 // ------------------------------------------------
-// 4. RENDER PROFIL SAAT KOTAK DIKLIK
+// 4. TAMPILKAN PROFIL DALAM POPUP SAAT KOTAK DIKLIK
 // ------------------------------------------------
+function isiTugas(list){
+  profileTugas.innerHTML = "";
+  list.forEach(t => {
+    const li = document.createElement("li");
+    li.textContent = t;
+    profileTugas.appendChild(li);
+  });
+}
+
 function tampilkanProfil(id){
   const data = dataJabatan[id];
   if(!data) return;
 
-  profileEmpty.hidden = true;
-  profileContent.hidden = false;
-
   profileJabatan.textContent = data.jabatan;
+  profileTugasSection.hidden = false;
+  isiTugas(data.tugas);
 
   if(data.tipe === "single"){
     profileNama.textContent = data.nama;
-    profilePhoto.src = data.foto || avatarPlaceholder(data.nama);
+    setFoto(profilePhoto, data.foto, data.nama);
     profilePhoto.alt = "Foto " + data.nama;
     profilePhotoWrap.hidden = false;
-
-    profileTugasSection.hidden = false;
     profileDivisiSection.hidden = true;
-
-    profileTugas.innerHTML = "";
-    data.tugas.forEach(t => {
-      const li = document.createElement("li");
-      li.textContent = t;
-      profileTugas.appendChild(li);
-    });
 
   } else if(data.tipe === "divisi"){
     profileNama.textContent = data.jabatan;
     profilePhotoWrap.hidden = true;
-
-    profileTugasSection.hidden = false;
-    profileTugas.innerHTML = "";
-    data.tugas.forEach(t => {
-      const li = document.createElement("li");
-      li.textContent = t;
-      profileTugas.appendChild(li);
-    });
-
     profileDivisiSection.hidden = false;
-    kadivPhoto.src = data.kadiv.foto || avatarPlaceholderMedium(data.kadiv.nama);
+
+    setFoto(kadivPhoto, data.kadiv.foto, data.kadiv.nama);
     kadivNama.textContent = data.kadiv.nama;
 
     profileAnggota.innerHTML = "";
@@ -1630,7 +2522,7 @@ function tampilkanProfil(id){
       const li = document.createElement("li");
 
       const img = document.createElement("img");
-      img.src = a.foto || avatarPlaceholderMedium(a.nama);
+      setFoto(img, a.foto, a.nama);
       img.alt = "Foto " + a.nama;
 
       const span = document.createElement("span");
@@ -1647,16 +2539,13 @@ function tampilkanProfil(id){
   const boxAktif = document.querySelector(`.org-box[data-id="${id}"]`);
   if(boxAktif) boxAktif.classList.add("active");
 
-  // scroll panel ke atas & auto-scroll ke panel pada layar kecil
   document.getElementById("profilePanel").scrollTop = 0;
-  if(window.innerWidth <= 980){
-    document.getElementById("profilePanel").scrollIntoView({ behavior:"smooth", block:"start" });
-  }
+  isiTabProfil(id);
+  profileOverlay.classList.add("open");
 }
 
 function tutupProfil(){
-  profileContent.hidden = true;
-  profileEmpty.hidden = false;
+  profileOverlay.classList.remove("open");
   boxes.forEach(b => b.classList.remove("active"));
 }
 
@@ -1674,6 +2563,110 @@ boxes.forEach(box => {
 });
 
 profileClose.addEventListener("click", tutupProfil);
+profileOverlay.addEventListener("click", (e) => {
+  if(e.target === profileOverlay) tutupProfil();
+});
+document.addEventListener("keydown", (e) => {
+  if(e.key === "Escape") tutupProfil();
+});
+
+// ------------------------------------------------
+// TAB POPUP: Profil / Visi & Misi / Program Kerja
+// ------------------------------------------------
+const profileTabs = document.getElementById("profileTabs");
+const tabBtns = profileTabs.querySelectorAll(".profile-tab");
+const paneEl = {
+  profil: document.getElementById("pane-profil"),
+  visi: document.getElementById("pane-visi"),
+  proker: document.getElementById("pane-proker")
+};
+const profileDeskripsiSection = document.getElementById("profileDeskripsiSection");
+const profileDeskripsi = document.getElementById("profileDeskripsi");
+const profileVisi = document.getElementById("profileVisi");
+const profileMisi = document.getElementById("profileMisi");
+const prokerIntro = document.getElementById("prokerIntro");
+const profileProker = document.getElementById("profileProker");
+
+function pilihTab(nama){
+  tabBtns.forEach(b => b.classList.toggle("active", b.dataset.tab === nama));
+  Object.keys(paneEl).forEach(k => { paneEl[k].hidden = (k !== nama); });
+}
+tabBtns.forEach(b => b.addEventListener("click", () => pilihTab(b.dataset.tab)));
+
+// Wakil memakai proker gabungan "ketua-wakil"; Ketua tidak punya tab proker (pakai Visi & Misi)
+function kunciProker(id){
+  if(id === "ketua") return null;
+  if(id === "wakil") return "ketua-wakil";
+  return id;
+}
+
+function buatItemProker(k){
+  const item = document.createElement("div");
+  item.className = "proker-item";
+
+  const head = document.createElement("div");
+  head.className = "proker-item-head";
+  const h4 = document.createElement("h4");
+  h4.textContent = k.nama;
+  const badge = document.createElement("span");
+  badge.className = "status-badge " + (k.status === "berjalan" ? "status-berjalan" : "status-comingsoon");
+  badge.textContent = k.status === "berjalan" ? "Terlaksana" : "Coming Soon";
+  head.appendChild(h4);
+  head.appendChild(badge);
+
+  const pj = document.createElement("p");
+  pj.className = "proker-pj";
+  pj.textContent = "PJ: " + k.pj;
+  const tujuan = document.createElement("p");
+  tujuan.className = "proker-tujuan";
+  tujuan.textContent = k.tujuan;
+  const waktu = document.createElement("p");
+  waktu.className = "proker-waktu";
+  waktu.textContent = "Waktu pelaksanaan: " + k.waktu;
+
+  item.append(head, pj, tujuan, waktu);
+  return item;
+}
+
+function isiTabProfil(id){
+  const data = dataJabatan[id];
+  const kunci = kunciProker(id);
+  const pk = kunci ? programKerjaData[kunci] : null;
+
+  // penjelasan divisi / jabatan (tidak untuk Ketua & Wakil)
+  const adaDeskripsi = !!pk && id !== "wakil";
+  profileDeskripsiSection.hidden = !adaDeskripsi;
+  if(adaDeskripsi) profileDeskripsi.textContent = pk.deskripsi;
+
+  // visi & misi
+  const adaVisi = !!(data && data.visi);
+  if(adaVisi){
+    profileVisi.textContent = data.visi;
+    profileMisi.innerHTML = "";
+    data.misi.forEach(m => {
+      const li = document.createElement("li");
+      li.textContent = m;
+      profileMisi.appendChild(li);
+    });
+  }
+
+  // program kerja
+  profileProker.innerHTML = "";
+  if(pk){
+    prokerIntro.textContent = id === "wakil"
+      ? "Program kerja bersama Ketua Umum dan Wakil Ketua Umum."
+      : pk.deskripsi;
+    pk.kegiatan.forEach(k => profileProker.appendChild(buatItemProker(k)));
+  }
+
+  // tampilkan hanya tab yang relevan
+  tabBtns.forEach(b => {
+    const t = b.dataset.tab;
+    b.hidden = (t === "visi" && !adaVisi) || (t === "proker" && !pk);
+  });
+  profileTabs.hidden = !(adaVisi || pk);
+  pilihTab("profil");
+}
 
 // ------------------------------------------------
 // 5. GAMBAR GARIS PENGHUBUNG BAGAN (SVG dinamis)
@@ -1733,14 +2726,12 @@ function gambarBagan(){
   const branchY2 = titikTengah(level3[0], containerRect).bottom.y +
       (titikTengah(level4[0], containerRect).top.y - titikTengah(level3[0], containerRect).bottom.y) / 2;
 
-  // trunk vertikal dari branchY1 turun ke branchY2 (melanjutkan garis pusat)
   svg.appendChild(buatLine(pWakil.bottom.x, branchY1, pWakil.bottom.x, branchY2));
 
   gambarCabang(svg, { x: pWakil.bottom.x, y: branchY2 }, level4, containerRect, branchY2);
 }
 
 function gambarCabang(svg, titikAtas, kotakAnak, containerRect, branchY){
-  // garis vertikal dari titik atas turun ke ketinggian cabang (jika belum ada)
   svg.appendChild(buatLine(titikAtas.x, titikAtas.y, titikAtas.x, branchY));
 
   const titikAnak = Array.from(kotakAnak).map(el => titikTengah(el, containerRect).top);
@@ -1748,10 +2739,8 @@ function gambarCabang(svg, titikAtas, kotakAnak, containerRect, branchY){
   const xKiri = Math.min(...titikAnak.map(p => p.x));
   const xKanan = Math.max(...titikAnak.map(p => p.x));
 
-  // garis horizontal cabang
   svg.appendChild(buatLine(xKiri, branchY, xKanan, branchY));
 
-  // garis vertikal turun ke tiap kotak anak
   titikAnak.forEach(p => {
     svg.appendChild(buatLine(p.x, branchY, p.x, p.y));
   });
@@ -1769,9 +2758,6 @@ window.addEventListener("resize", gambarUlangDebounced);
 
 
 /* ============ DATA PROGRAM KERJA (Periode 2026-2027) ============ */
-// Status ditentukan otomatis dengan membandingkan bulan "mulai" pada waktu
-// pelaksanaan terhadap tanggal hari ini. Kegiatan rutin (setiap hari/bulan)
-// otomatis dianggap "Berjalan". Silakan sesuaikan manual bila meleset.
 const programKerjaData = {
   "ketua-wakil": {
     nama: "Program Kerja Ketua Umum & Wakil Ketua Umum",
@@ -1799,7 +2785,7 @@ const programKerjaData = {
       { nama: "Laporan Keuangan Berkala, Transparan & Digital", pj: "Sovi Alami", tujuan: "Memastikan seluruh pengurus mengetahui kondisi keuangan organisasi secara jelas dan terbuka.", waktu: "Februari - Desember", status: "berjalan" },
       { nama: "Iuran Uang Kas Pengurus Himpunan", pj: "Sovi Alami", tujuan: "Menjadi sumber dana internal organisasi serta menumbuhkan tanggung jawab dan solidaritas antar pengurus.", waktu: "Februari - Desember", status: "berjalan" },
       { nama: "Kas Solidaritas Kehadiran Pengurus", pj: "Sovi Alami", tujuan: "Mengurangi ketidakhadiran pengurus dalam kegiatan/rapat serta menambah dana operasional organisasi.", waktu: "Setiap kegiatan proker & rapat", status: "berjalan" },
-      { nama: "Evaluasi & Arsip Keuangan Akhir Periode", pj: "Sovi Alami", tujuan: "Menjamin kesinambungan administrasi keuangan sebagai referensi bendahara selanjutnya.", waktu: "Desember (akhir periode)", status: "coming" }
+      { nama: "Evaluasi & Arsip Keuangan Akhir Periode", pj: "Sovi Alami", tujuan: "Menjamin kesinambungan administrasi keuangan sebagai referensi bendahara selanjutnya.", waktu: "Desember (akhir periode)", status: "berjalan" }
     ]
   },
   "divisi-publikasi": {
@@ -1809,7 +2795,7 @@ const programKerjaData = {
       { nama: "Publikasi Media", pj: "Siti Khalijah Nasution", tujuan: "Menyampaikan informasi program, kegiatan, dan agenda organisasi kepada anggota dan masyarakat luas.", waktu: "Maret - Desember", status: "berjalan" },
       { nama: "Website HMTE", pj: "Alton", tujuan: "Menyediakan platform resmi untuk informasi kegiatan, program kerja, dan berita terkini HMTE.", waktu: "Maret - Desember", status: "berjalan" },
       { nama: "Mading / Papan Informasi", pj: "Wegi Bimeisa", tujuan: "Menyediakan informasi penting dalam bentuk fisik yang dapat diakses langsung oleh mahasiswa.", waktu: "Maret - Desember", status: "berjalan" },
-      { nama: "Achievement", pj: "Wegi Bimeisa", tujuan: "Mendokumentasikan pencapaian anggota (akademik, organisasi, personal) sebagai bentuk apresiasi.", waktu: "Maret - Desember", status: "coming" },
+      { nama: "Achievement", pj: "Wegi Bimeisa", tujuan: "Mendokumentasikan pencapaian anggota (akademik, organisasi, personal) sebagai bentuk apresiasi.", waktu: "Maret - Desember", status: "berjalan" },
       { nama: "Electrozone", pj: "Alton", tujuan: "Menyediakan sarana pembelajaran digital untuk literasi teknologi anggota melalui materi dan media online.", waktu: "Maret - Desember", status: "berjalan" }
     ]
   },
@@ -1819,9 +2805,9 @@ const programKerjaData = {
     kegiatan: [
       { nama: "HMTE Business Development", pj: "Ferdi Riski Ramdhani", tujuan: "Mengembangkan jiwa wirausaha mahasiswa Teknik Elektro melalui penjualan, bazar, dan bentuk usaha lain.", waktu: "Kondisional", status: "berjalan" },
       { nama: "Fasilitator Kebutuhan Praktikum", pj: "Ferdi Riski Ramdhani", tujuan: "Menyediakan fasilitas dan bantuan teknis untuk menunjang kegiatan praktikum mahasiswa.", waktu: "Setiap hari", status: "berjalan" },
-      { nama: "Baju PDH Anggota", pj: "Rani Novita", tujuan: "Memperkuat identitas dan rasa bangga anggota, sekaligus menandai mahasiswa resmi Teknik Elektro.", waktu: "Kondisional", status: "coming" },
+      { nama: "Baju PDH Anggota", pj: "Rani Novita", tujuan: "Memperkuat identitas dan rasa bangga anggota, sekaligus menandai mahasiswa resmi Teknik Elektro.", waktu: "Kondisional", status: "berjalan" },
       { nama: "PDH Organisasi dan Lanyard", pj: "Rani Novita", tujuan: "Identitas resmi pengurus dan penanda resmi dalam menjalankan tugas dan tanggung jawab.", waktu: "Maret (awal bulan)", status: "berjalan" },
-      { nama: "HMTE Merch Project", pj: "Amad Zikri", tujuan: "Meningkatkan branding HMTE melalui merchandise dengan desain khas dan mudah dikenali.", waktu: "Kondisional", status: "coming" }
+      { nama: "HMTE Merch Project", pj: "Ahmad Zikri", tujuan: "Meningkatkan branding HMTE melalui merchandise dengan desain khas dan mudah dikenali.", waktu: "Kondisional", status: "berjalan" }
     ]
   },
   "divisi-sdm": {
@@ -1830,10 +2816,9 @@ const programKerjaData = {
     kegiatan: [
       { nama: "Pengukuhan Baju Pengurus HMTE", pj: "Muhammad Rizkie", tujuan: "Mengesahkan identitas sebagai pengurus HMTE sekaligus tanda simbolis keanggotaan resmi.", waktu: "Maret", status: "berjalan" },
       { nama: "PKKMB Prodi Teknik Elektro 2026", pj: "Muhammad Raisha Mirza Afwan", tujuan: "Menyambut mahasiswa baru dan membekali pengetahuan dasar kehidupan kampus.", waktu: "Kondisional (mengikuti jadwal kampus)", status: "berjalan" },
-      { nama: "LDK (Latihan Dasar Kepemimpinan)", pj: "Rizky Kurniawan", tujuan: "Mengasah potensi individu, kerja sama tim, dan karakter kepemimpinan.", waktu: "Kondisional", status: "coming" },
-      { nama: "Wadah Pemilihan Ketua Angkatan 26", pj: "Daniel Saputra Laia", tujuan: "Memiliki ketua angkatan sebagai perwakilan resmi dalam menyampaikan aspirasi.", waktu: "Kondisional", status: "coming" },
-      { nama: "Pengukuhan Baju Anggota Angkatan 26", pj: "Muhammad Rizkie", tujuan: "Memperkuat identitas, kebersamaan, dan rasa bangga sebagai mahasiswa Teknik Elektro.", waktu: "Kondisional", status: "coming" },
-      { nama: "Dies Natalis", pj: "Sativa Crismalia Pandiangan", tujuan: "Merayakan hari ulang tahun HMTE dan mengapresiasi bakat mahasiswa Teknik Elektro.", waktu: "November", status: "coming" }
+      { nama: "Wadah Pemilihan Ketua Angkatan 26", pj: "Daniel Saputra Laia", tujuan: "Memiliki ketua angkatan sebagai perwakilan resmi dalam menyampaikan aspirasi.", waktu: "Kondisional", status: "berjalan" },
+      { nama: "Pengukuhan Baju Anggota Angkatan 26", pj: "Muhammad Rizkie", tujuan: "Memperkuat identitas, kebersamaan, dan rasa bangga sebagai mahasiswa Teknik Elektro.", waktu: "Kondisional", status: "berjalan" },
+      { nama: "Dies Natalis", pj: "Sativa Crismalia Pandiangan", tujuan: "Merayakan hari ulang tahun HMTE dan mengapresiasi bakat mahasiswa Teknik Elektro.", waktu: "November", status: "berjalan" }
     ]
   },
   "divisi-akademik": {
@@ -1841,7 +2826,7 @@ const programKerjaData = {
     deskripsi: "Mengadakan kegiatan penunjang akademik dan pengembangan kompetensi profesi anggota.",
     kegiatan: [
       { nama: "Study to Action", pj: "Anisha Rahmi", tujuan: "Menghubungkan pemahaman teori dengan praktik nyata melalui mini project, simulasi, dan studi kasus.", waktu: "April - Oktober (kecuali Juli-Agustus)", status: "berjalan" },
-      { nama: "SPARK (Simulation & Programming for Advanced Real-time Kreativity)", pj: "Tsania Nuraini Putri", tujuan: "Menumbuhkan kreativitas dan kemampuan teknis dalam simulasi dan pemrograman real-time.", waktu: "November", status: "coming" },
+      { nama: "SPARK (Simulation & Programming for Advanced Real-time Kreativity)", pj: "Tsania Nuraini Putri", tujuan: "Menumbuhkan kreativitas dan kemampuan teknis dalam simulasi dan pemrograman real-time.", waktu: "November", status: "berjalan" },
       { nama: "Peer Mentoring", pj: "Disyan Gilbert Simbolon", tujuan: "Membantu penyesuaian awal perkuliahan serta membangun karakter dan literasi akademik.", waktu: "Agustus", status: "berjalan" }
     ]
   },
@@ -1861,102 +2846,31 @@ const programKerjaData = {
     deskripsi: "Melaksanakan program pengabdian dan kepedulian terhadap masyarakat sekitar kampus.",
     kegiatan: [
       { nama: "Takjil On The Road", pj: "Annisa Wulandari", tujuan: "Menumbuhkan kepedulian sosial melalui kegiatan berbagi takjil di bulan Ramadhan.", waktu: "Maret", status: "berjalan" },
-      { nama: "Electro For Future Generation", pj: "Adji Muhamad Ilham", tujuan: "Memberikan pemahaman dan materi tentang jurusan Teknik Elektro UMRAH kepada siswa SMA/SMK.", waktu: "Mei & September", status: "berjalan" },
+      { nama: "Electro For Future Generation", pj: "Putri Amelia", tujuan: "Memberikan pemahaman dan materi tentang jurusan Teknik Elektro UMRAH kepada siswa SMA/SMK.", waktu: "Mei & September", status: "berjalan" },
       { nama: "Elektro Peduli", pj: "Annisa Wulandari", tujuan: "Meningkatkan kepedulian sosial dengan membantu meringankan beban masyarakat terdampak musibah.", waktu: "Kondisional", status: "berjalan" },
       { nama: "Electro Fun Day: Satu Hari Tanpa Sekat", pj: "Putri Amelia", tujuan: "Menciptakan momen kebersamaan antara mahasiswa dan anak-anak berkebutuhan khusus (SLB).", waktu: "Mei", status: "berjalan" },
-      { nama: "Elektro Berbagi Asih dan Kasih", pj: "Putri Amelia", tujuan: "Menciptakan momen kebersamaan bermakna antara mahasiswa dan lansia sebagai wujud kepedulian.", waktu: "Oktober", status: "coming" }
+      { nama: "Elektro Berbagi Asih dan Kasih", pj: "Putri Amelia", tujuan: "Menciptakan momen kebersamaan bermakna antara mahasiswa dan lansia sebagai wujud kepedulian.", waktu: "Oktober", status: "berjalan" }
     ]
   },
   "divisi-hubinternal": {
     nama: "Divisi Hubungan Internal dan Kesejahteraan Anggota",
     deskripsi: "Menjaga hubungan dan kesejahteraan anggota serta menjadi wadah aspirasi internal.",
     kegiatan: [
-      { nama: "Makrab", pj: "Riski Aulia Pitra", tujuan: "Mempererat hubungan antar peserta dan membangun sinergi melalui suasana santai.", waktu: "Oktober", status: "coming" },
+      { nama: "Makrab", pj: "Riski Aulia Pitra", tujuan: "Mempererat hubungan antar peserta dan membangun sinergi melalui suasana santai.", waktu: "Oktober", status: "berjalan" },
       { nama: "ELEKTRO Talenta", pj: "Febrianus Ario", tujuan: "Mengasah minat dan bakat mahasiswa Teknik Elektro agar saling mendukung satu sama lain.", waktu: "Setiap bulan", status: "berjalan" },
-      { nama: "Alliance Ormawa", pj: "Juni Hook M R Manurung", tujuan: "Mempererat kerja sama antar organisasi mahasiswa dan menciptakan hubungan yang harmonis.", waktu: "Setiap bulan", status: "berjalan" },
+      { nama: "Alliance Ormawa", pj: "Riski Aulia Pitra", tujuan: "Mempererat kerja sama antar organisasi mahasiswa dan menciptakan hubungan yang harmonis.", waktu: "Setiap bulan", status: "berjalan" },
       { nama: "Gathering Family", pj: "Siti Fatima", tujuan: "Mempererat hubungan kekeluargaan serta solidaritas antar anggota dan pengurus HMTE.", waktu: "April & November", status: "berjalan" },
       { nama: "Suara Elektro", pj: "Siti Fatima", tujuan: "Menjadi wadah aspirasi mahasiswa Teknik Elektro untuk menyampaikan ide, kritik, dan saran.", waktu: "Setiap hari", status: "berjalan" },
       { nama: "Olahraga Himpunan", pj: "Riski Aulia Pitra", tujuan: "Mempererat solidaritas dan kerja sama antar pengurus HMTE.", waktu: "Sebulan sekali", status: "berjalan" },
-      { nama: "HMTE Cup", pj: "Febrianus Ario", tujuan: "Mempererat solidaritas dan sportivitas antar mahasiswa Teknik Elektro melalui kompetisi olahraga.", waktu: "Oktober/November", status: "coming" }
+      { nama: "HMTE Cup", pj: "Febrianus Ario", tujuan: "Mempererat solidaritas dan sportivitas antar mahasiswa Teknik Elektro melalui kompetisi olahraga.", waktu: "Oktober/November", status: "berjalan" }
     ]
   }
 };
-
-/* ============ MODAL PROGRAM KERJA: interaksi ============ */
-const prokerModalOverlay = document.getElementById("prokerModalOverlay");
-const prokerModalTitle = document.getElementById("prokerModalTitle");
-const prokerModalDesc = document.getElementById("prokerModalDesc");
-const prokerModalList = document.getElementById("prokerModalList");
-const prokerModalClose = document.getElementById("prokerModalClose");
-
-function bukaProkerModal(id){
-  const data = programKerjaData[id];
-  if(!data) return;
-
-  prokerModalTitle.textContent = data.nama;
-  prokerModalDesc.textContent = data.deskripsi;
-  prokerModalList.innerHTML = "";
-
-  data.kegiatan.forEach(k => {
-    const item = document.createElement("div");
-    item.className = "proker-item";
-
-    const head = document.createElement("div");
-    head.className = "proker-item-head";
-
-    const h4 = document.createElement("h4");
-    h4.textContent = k.nama;
-
-    const badge = document.createElement("span");
-    badge.className = "status-badge " + (k.status === "berjalan" ? "status-berjalan" : "status-comingsoon");
-    badge.textContent = k.status === "berjalan" ? "Terlaksana" : "Coming Soon";
-
-    head.appendChild(h4);
-    head.appendChild(badge);
-
-    const pj = document.createElement("p");
-    pj.className = "proker-pj";
-    pj.textContent = "PJ: " + k.pj;
-
-    const tujuan = document.createElement("p");
-    tujuan.className = "proker-tujuan";
-    tujuan.textContent = k.tujuan;
-
-    const waktu = document.createElement("p");
-    waktu.className = "proker-waktu";
-    waktu.textContent = "Waktu pelaksanaan: " + k.waktu;
-
-    item.appendChild(head);
-    item.appendChild(pj);
-    item.appendChild(tujuan);
-    item.appendChild(waktu);
-    prokerModalList.appendChild(item);
-  });
-
-  prokerModalOverlay.classList.add("open");
-}
-
-function tutupProkerModal(){
-  prokerModalOverlay.classList.remove("open");
-}
-
-document.querySelectorAll(".program-card").forEach(card => {
-  card.addEventListener("click", () => bukaProkerModal(card.dataset.id));
-});
-prokerModalClose.addEventListener("click", tutupProkerModal);
-prokerModalOverlay.addEventListener("click", (e) => {
-  if(e.target === prokerModalOverlay) tutupProkerModal();
-});
-document.addEventListener("keydown", (e) => {
-  if(e.key === "Escape") tutupProkerModal();
-});
-
 
 /* ============ DATA GALERI (Polaroid, tanpa pembagian bulan) ============ */
 // Cara nambah foto: tinggal tambah satu blok { src: "...", caption: "..." } di
 // dalam array galeriFotoData di bawah. Foto disarankan landscape (mendatar).
 const galeriFotoData = [
-  // Contoh (hapus tanda // di bawah & isi datanya kalau mau dipakai):
   { src: "foto/galeri/pelantikan.jpg", caption: "Pelantikan Ormawa" },
   { src: "foto/galeri/fg.JPG", caption: "Family Gathering : Awal Kepengurusan" },
   { src: "foto/galeri/bajupengurrus.jpg", caption: "Pengukuhan Baju Pengurus" },
@@ -1964,15 +2878,27 @@ const galeriFotoData = [
   { src: "foto/galeri/takjil.jpeg", caption: "Takjil On The Road" },
   { src: "foto/galeri/sma6.jpeg", caption: "Electro For Future Generation (SMAN 7 Tanjungpinang)" },
   { src: "foto/galeri/slb.jpeg", caption: "Electro Fun Day : Satu Hari Tanpa Sekat" },
-  { src: "foto/galeri/sta.jpg", caption: "Study To Action" },
+  { src: "foto/galeri/sta.jpg", caption: "Study To Action (Angkatan 2025)" },
   { src: "foto/galeri/talkshow.jpeg", caption: "Talkshow Dengan Alumni" },
   { src: "foto/galeri/jogging.jpg", caption: "Olahraga Himpunan (Jogging)" },
   { src: "foto/galeri/voli.jpg", caption: "Elektro Talenta (Volley)" },
   { src: "foto/galeri/jualan.jpeg", caption: "HMTE Business Development" },
   { src: "foto/galeri/plts.jpeg", caption: "Kunjungan Company" },
   { src: "foto/galeri/hmtp.jpg", caption: "Alliance Ormawa With HMTP" },
-  { src: "Elektropeduli.png", caption: "Elektro Peduli" },
+  { src: "fotoNw/Elektropeduli.png", caption: "Elektro Peduli" },
   { src: "neo.png", caption: "PKKMB Prodi 2026 (Neotro)" },
+  { src: "fotoNw/STA1.jpeg", caption: "Study To Action (Angkatan 2026)" },
+  { src: "fotoNw/bansos.jpeg", caption: "Elektro Peduli" },
+  { src: "fotoNw/ketang.jpg", caption: "Pemilihan Ketua Angkatan 2026" },
+  { src: "fotoNw/Makrab.jpeg", caption: "Malam Keakraban 2026" },
+  { src: "fotoNw/VR.jpeg", caption: "SPARK (Circuit Rush)" },
+  { src: "fotoNw/CR.jpeg", caption: "SPARK (Voltage Rush)" },
+  { src: "fotoNw/ML.jpeg", caption: "HMTE E-Sport (MLBB)" },
+  { src: "fotoNw/MS.jpeg", caption: "HMTE Cup (Mini Soccer)" },
+  { src: "fotoNw/BajuA.jpeg", caption: "Latihan Dasar Kepemimpinan" },
+  { src: "fotoNw/ldk.jpeg", caption: "Pengukuhan Baju Angkatan 2026" },
+  { src: "fotoNw/dies.JPG", caption: "Vireluna" }
+
 ];
 
 const polaroidGridEl = document.getElementById("polaroidGrid");
@@ -2009,127 +2935,126 @@ function renderPolaroidGrid(){
 renderPolaroidGrid();
 
 
-/* ============ DATA BERITA ============ */
-// Cara nambah berita baru: tinggal copy 1 blok { ... } di bawah, isi datanya,
-// taruh fotonya di folder foto/berita/, lalu isi path-nya di "foto".
-// Berita baru otomatis nempel di BAWAH berita yang lain (urutan sesuai urutan di array ini,
-// jadi kalau mau berita terbaru muncul paling atas, taruh blok barunya di PALING ATAS array).
-// Foto landscape maupun portrait sama-sama didukung, tidak akan terpotong/kepenggal.
-// kategori yang tersedia: "Kegiatan Terbaru", "Seminar", "Lomba", "Pengabdian"
-const beritaData = [
-  {
-    judul: "HMTE UMRAH Sambut Mahasiswa Baru Jalur Mandiri 2026",
-    kategori: "Perkuliahan",
-    tanggal: "1 Juli 2026",
-    foto: "foto/berita/mandiri.jpeg",
-    ringkasan: "HMTE UMRAH menyampaikan ucapan selamat datang kepada mahasiswa baru Program Studi Teknik Elektro Universitas Maritim Raja Ali Haji Angkatan 2026 Jalur Mandiri. Informasi ini juga memuat panduan bagi mahasiswa baru untuk bergabung ke grup WhatsApp resmi sebagai media komunikasi dan penyampaian informasi awal."
-  },
-  {
-    judul: "Talk Show 'Future Starts Now' Berlangsung Sukses",
-    kategori: "Seminar",
-    tanggal: "13 Juni 2026",
-    foto: "foto/berita/talkshow.jpeg",
-    ringkasan: "HMTE UMRAH sukses menyelenggarakan Talk Show 'Future Starts Now: Investasi Diri untuk Kesuksesan Masa Depan'. Kegiatan ini memberikan motivasi dan wawasan kepada mahasiswa mengenai pengembangan diri dan persiapan memasuki dunia kerja."
-},
-{
-    judul: "Tim Elektroboys Raih Juara 3 pada Lomba Index Cup 1.0",
-    kategori: "Lomba",
-    tanggal: "14 Juni 2026",
-    foto: "foto/berita/elektroboys.jpeg",
-    ringkasan: "Tim Elektroboys yang beranggotakan mahasiswa Teknik Elektro Universitas Maritim Raja Ali Haji berhasil meraih Juara 3 pada ajang Index Cup 1.0. Prestasi ini mencerminkan semangat sportivitas, kekompakan, dan solidaritas mahasiswa Teknik Elektro dalam mengharumkan nama program studi."
-},
-{
-    judul: "HMTE UMRAH Laksanakan Pengabdian Masyarakat di SLB Negeri Tanjungpinang",
-    kategori: "Pengabdian",
-    tanggal: "21 Mei 2026",
-    foto: "foto/berita/slb.jpeg",
-    ringkasan: "Melalui kegiatan pengabdian masyarakat, HMTE UMRAH berbagi ilmu dan kebahagiaan bersama siswa-siswi SLB Negeri 2 Tanjungpinang. Kegiatan ini bertujuan meningkatkan kepedulian sosial serta mempererat hubungan dengan masyarakat."
-},
-{
-    judul: "HMTE UMRAH Laksanakan Kunjungan Edukasi ke SMA Negeri 6 Tanjungpinang",
-    kategori: "Pengabdian",
-    tanggal: "8 Mei 2026",
-    foto: "foto/berita/sma6.jpeg",
-    ringkasan: "HMTE UMRAH melaksanakan kegiatan sosialisasi ke SMA Negeri 6 Tanjungpinang dalam rangka memperkenalkan Program Studi Teknik Elektro Universitas Maritim Raja Ali Haji kepada siswa-siswi. Kegiatan ini bertujuan memberikan wawasan mengenai dunia Teknik Elektro, prospek karier, serta mengenalkan lingkungan akademik kepada calon mahasiswa."
-},
-{
-    judul: "HMTE UMRAH Gelar Company Visit untuk Menambah Wawasan Industri",
-    kategori: "Pengabdian",
-    tanggal: "6 Juni 2026",
-    foto: "foto/berita/plts.jpeg",
-    ringkasan: "HMTE UMRAH melaksanakan kegiatan Company Visit sebagai sarana memperkenalkan mahasiswa pada dunia industri. Kegiatan ini memberikan pengalaman langsung mengenai proses kerja serta penerapan ilmu teknik elektro di lapangan."
-},
+/* ============ DATA SPONSOR & MEDIA PARTNER ============ */
+// Cara isi: cukup tulis daftar logo satu per satu (tidak perlu atur baris).
+// Ukuran & jumlah baris DIHITUNG OTOMATIS:
+//   - logo sedikit  -> tampil besar
+//   - logo banyak   -> mengecil & dibagi ke beberapa baris, selalu rapi di tengah
+// Isi "src" dengan path logo (mis. "sponsor/damar.png"). Kalau "src" kosong, tampil kotak placeholder.
+// bentuk: "wide" (logo melebar/persegi panjang), "bulat" (logo bulat), "kotak" (logo persegi)
+// Hapus/tambah blok { ... } sesuka hati, kosongkan array [] kalau tidak ada.
+const sponsorList = [
+  { nama: "JSM", src: "Sponsor/jsm.jpg", bentuk: "wide" },
+  { nama: "Maxim", src: "Sponsor/maxim.jpg", bentuk: "wide" },
+  { nama: "Pegadaian ", src: "Sponsor/pegadaian.png", bentuk: "wide" }
 ];
 
-const kategoriBerita = ["Semua", "Perkuliahan", "Seminar", "Lomba", "Pengabdian"];
+const mediaList = [
+  { nama: "Ramayana", src: "Sponsor/Ramayana.png", bentuk: "kotak" },
+  { nama: "TVRI", src: "Sponsor/TVRI.png", bentuk: "kotak" },
+];
 
-const beritaTabsEl = document.getElementById("beritaTabs");
-const beritaFeedEl = document.getElementById("beritaFeed");
 
-function renderBeritaTabs(){
-  beritaTabsEl.innerHTML = "";
-  kategoriBerita.forEach((kat, i) => {
-    const btn = document.createElement("button");
-    btn.className = "berita-tab-btn" + (i === 0 ? " active" : "");
-    btn.textContent = kat;
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".berita-tab-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderBeritaFeed(kat);
-    });
-    beritaTabsEl.appendChild(btn);
+const LOGO_FAKTOR = { wide: 2.6, bulat: 1, kotak: 1 };   // lebar relatif terhadap tinggi
+const LOGO_MAKS = 130;   // tinggi logo maksimum (px) saat logonya sedikit
+const LOGO_MIN  = 44;    // tinggi logo minimum (px) sebelum dibagi ke baris baru
+const LOGO_GAP  = 16;    // jarak antar logo (px)
+
+function bagiBaris(list, jumlahBaris){
+  const total = list.reduce((a, it) => a + (LOGO_FAKTOR[it.bentuk] || 1), 0);
+  const target = total / jumlahBaris;
+  const baris = Array.from({ length: jumlahBaris }, () => []);
+  let acc = 0;
+  list.forEach(it => {
+    const f = LOGO_FAKTOR[it.bentuk] || 1;
+    const idx = Math.min(jumlahBaris - 1, Math.floor((acc + f / 2) / target));
+    baris[idx].push(it);
+    acc += f;
   });
+  return baris.filter(b => b.length);
 }
 
-function renderBeritaFeed(kategoriAktif){
-  beritaFeedEl.innerHTML = "";
-  const filtered = kategoriAktif === "Semua"
-    ? beritaData
-    : beritaData.filter(b => b.kategori === kategoriAktif);
+function ukuranBaris(baris, lebar){
+  let u = LOGO_MAKS;
+  baris.forEach(b => {
+    const f = b.reduce((a, it) => a + (LOGO_FAKTOR[it.bentuk] || 1), 0);
+    u = Math.min(u, (lebar - LOGO_GAP * (b.length - 1)) / f);
+  });
+  return u;
+}
 
-  if(filtered.length === 0){
-    const empty = document.createElement("div");
-    empty.className = "empty-state berita-empty";
-    empty.innerHTML = `
-      <div class="empty-icon">📰</div>
-      <strong>Belum ada berita</strong>
-      <p style="margin:0;">Belum ada berita ${kategoriAktif === "Semua" ? "" : "kategori " + kategoriAktif + " "}yang dipublikasikan saat ini. Nantikan kabar terbaru dari kami.</p>`;
-    beritaFeedEl.appendChild(empty);
-    return;
+function renderLogoRows(wadahId, list){
+  const wadah = document.getElementById(wadahId);
+  if(!wadah) return;
+  wadah.innerHTML = "";
+  if(!list.length) return;
+
+  const lebar = wadah.clientWidth || 560;
+
+  // pilih jumlah baris paling sedikit yang membuat logo masih >= LOGO_MIN
+  let pilihan = null;
+  for(let r = 1; r <= list.length; r++){
+    const baris = bagiBaris(list, r);
+    const u = ukuranBaris(baris, lebar);
+    pilihan = { baris, u };
+    if(u >= LOGO_MIN) break;
   }
+  const u = Math.max(pilihan.u, 20);
 
-  filtered.forEach(b => {
-    const item = document.createElement("div");
-    item.className = "berita-item";
-    item.innerHTML = `
-      <div class="berita-item-photo">
-        <img src="${b.foto}" alt="${b.judul}">
-      </div>
-      <div class="berita-item-body">
-        <span class="berita-kategori">${b.kategori}</span>
-        <h3>${b.judul}</h3>
-        <span class="berita-tanggal">${b.tanggal}</span>
-        <p>${b.ringkasan}</p>
-      </div>`;
-    beritaFeedEl.appendChild(item);
+  pilihan.baris.forEach(b => {
+    const rowEl = document.createElement("div");
+    rowEl.className = "sp-row";
+
+    b.forEach(item => {
+      const f = LOGO_FAKTOR[item.bentuk] || 1;
+      const box = document.createElement("div");
+      box.className = "sp-logo " + (item.bentuk || "kotak");
+      box.style.width = (u * f) + "px";
+      box.style.height = u + "px";
+      box.style.fontSize = Math.max(7, u * 0.15) + "px";
+
+      const tandaiKosong = () => {
+        box.innerHTML = "";
+        box.classList.add("empty");
+        box.textContent = item.nama || "Logo";
+      };
+
+      if(item.src){
+        const img = document.createElement("img");
+        img.alt = item.nama || "Logo";
+        img.onerror = tandaiKosong;
+        img.src = item.src;
+        box.appendChild(img);
+      } else {
+        tandaiKosong();
+      }
+      rowEl.appendChild(box);
+    });
+
+    wadah.appendChild(rowEl);
   });
 }
 
-renderBeritaTabs();
-renderBeritaFeed("Semua");
+function renderSemuaLogo(){
+  renderLogoRows("sponsorRows", sponsorList);
+  renderLogoRows("mediaRows", mediaList);
+}
+renderSemuaLogo();
+window.addEventListener("load", renderSemuaLogo);
+window.addEventListener("resize", () => {
+  clearTimeout(window._logoResizeTimer);
+  window._logoResizeTimer = setTimeout(renderSemuaLogo, 150);
+});
 
 
 /* ============ DATA SEJARAH / LINIMASA HMTE ============ */
 // Cara nambah/ubah foto Ketua Umum: taruh fotonya di folder Sejarah/,
 // lalu isi nama filenya di "foto" pada objek "ketua" di bawah.
 //
-// Cara nambah foto untuk periode yang TIDAK punya Ketua Umum
-// (contoh: periode Vakum, atau periode Pergantian Logo):
-// taruh fotonya di folder Sejarah/, lalu tambahkan/isi baris "foto: ..."
-// langsung di objek periode tersebut (bukan di dalam "ketua").
+// Untuk periode yang TIDAK punya Ketua Umum (Vakum, Pergantian Logo):
+// isi "foto: ..." langsung di objek periode tersebut (bukan di dalam "ketua").
 //
-// Kalau foto belum ada / linknya salah, otomatis akan muncul bulatan
-// berisi inisial nama sebagai gantinya (tidak akan tampil kosong/rusak).
+// Kalau foto belum ada / linknya salah, otomatis muncul bulatan inisial.
 const sejarahData = [
   {
     periode: "23 November 2011",
@@ -2160,13 +3085,13 @@ const sejarahData = [
     periode: "Periode 2016 - 2017",
     vakum: true,
     judul: "Vakum",
-    foto: "Sejarah/vakum.png", // <-- taruh foto dokumentasi masa vakum di sini (kalau ada)
+    foto: "Sejarah/vakum.png",
     desc: "HMTE UMRAH sempat mengalami masa kevakuman, tidak ada kepengurusan yang aktif berjalan pada periode ini."
   },
   {
     periode: "2017",
     judul: "Kebangkitan & Pergantian Logo",
-    foto: "logo.jpg", // <-- taruh foto logo baru / momen pergantian logo di sini
+    foto: "logo.jpg",
     list: [
       "Tidak ada berita acara dari rangkaian Mubes-Mubes sebelumnya",
       "Menyusul kevakuman pada periode sebelumnya",
@@ -2218,82 +3143,533 @@ const sejarahData = [
   }
 ];
 
-function sejarahInisial(nama){
-  return nama.split(" ").filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+/* ============ SEJARAH: papan interaktif ============ */
+const SJ_POLA = ["l", "c", "r", "c"];
+const SJ_DOODLE = [
+  '<path pathLength="1" d="M60 6l9 22 24 2-18 16 6 24-21-13-21 13 6-24L27 30l24-2z"/>',
+  '<path pathLength="1" d="M70 4L40 34h22L48 58l36-34H60z"/>',
+  '<path pathLength="1" d="M6 40c30-30 60-30 100-8M92 18l16 14-20 8"/>',
+  '<path pathLength="1" d="M10 30c20-20 40 20 60 0s30-14 40 0"/><path pathLength="1" d="M10 48h96"/>'
+];
+const SJ_NOTE = ["estafet berlanjut", "terus berkarya", "kontribusi tiada henti"];
+
+let sjActive = -1, sjBoomed = false, sjTick = 0;
+let sjItems = [], sjSegs = [], sjVi = -1, sjRi = -1, sjIO = null;
+
+function sjTahun(d, i, last){
+  const m = (d.periode || "").match(/\d{4}/);
+  return m ? m[0] : (i === last ? "2027" : "");
 }
 
 function renderSejarahTimeline(){
   const board = document.getElementById("sejarahTimeline");
   if(!board) return;
+  board.querySelectorAll(".sj-item,.sj-spot,.sj-blackout,.sj-flash,.sj-bolt").forEach(e => e.remove());
+  if(sjIO) sjIO.disconnect();
 
-  // svg tetap dipertahankan, item lain dibuang dulu
-  board.querySelectorAll(".sejarah-pin-item").forEach(el => el.remove());
+  board.insertAdjacentHTML("beforeend",
+    '<div class="sj-spot" id="sjSpot"></div><div class="sj-blackout"></div><div class="sj-flash"></div>' +
+    '<svg class="sj-bolt" id="sjBolt" viewBox="0 0 60 130"><polygon points="38,0 8,70 28,70 14,130 54,48 32,48"/></svg>');
 
-  sejarahData.forEach((item, i) => {
-    const orang = item.ketua ? (Array.isArray(item.ketua) ? item.ketua[0] : item.ketua) : null;
+  const last = sejarahData.length - 1;
+  sjItems = sejarahData.map((d, i) => {
+    const orang = d.ketua ? (Array.isArray(d.ketua) ? d.ketua[0] : d.ketua) : null;
+    const mystery = i === last && !orang && !d.foto;
+    const reborn = /kebangkitan/i.test(d.judul || "");
+    const nama = orang ? orang.nama : (d.judul || "Belum Diketahui");
+    const src = orang ? orang.foto : d.foto;
+    const side = SJ_POLA[i % 4];
+    const chalkSide = side === "r" || (side === "c" && i % 8 === 5) ? "before" : "after";
+    const catatan = i === 0 ? "hari lahir HMTE!" : d.vakum ? "…gelap…" : mystery ? "???" : reborn ? "kebangkitan!" : SJ_NOTE[i % 3];
 
-    const wrap = document.createElement("div");
-    wrap.className = "sejarah-pin-item " + (i % 2 === 0 ? "align-left" : "align-right") + (item.vakum ? " is-vakum" : "");
+    const el = document.createElement("div");
+    el.className = "sj-item " + side + (d.vakum ? " sj-vakum" : "") + (reborn ? " sj-reborn" : "") + (mystery ? " sj-mystery" : "");
+    el.style.setProperty("--rot", ["-3deg", "2.5deg", "-1.5deg"][i % 3]);
+    el.innerHTML = `
+      <div class="sj-chalk ${chalkSide}"><span class="yr">${sjTahun(d, i, last)}</span>
+        <svg viewBox="0 0 116 64">${SJ_DOODLE[i % 4]}</svg><div class="note">${catatan}</div></div>
+      <div class="sj-case"><span class="sj-pin"></span>
+        ${reborn ? '<span class="sj-badge">SAKLAR ON</span>' : ""}
+        <div class="sj-photo">${mystery ? '<span class="sj-q">?</span>' : "<img alt=''>"}</div>
+        <div class="sj-tag"><b></b><small></small></div></div>
+      ${mystery ? '<div class="sj-ask">Siapa yang akan jadi berikutnya? 👀</div>' : (d.desc ? '<p class="sj-desc"></p>' : "")}`;
 
-    const foto = orang
-      ? `<img src="${orang.foto}" alt="${orang.nama}" onerror="this.src='${avatarPlaceholder(orang.nama)}'">`
-      : item.foto
-        ? `<img src="${item.foto}" alt="${item.judul || item.periode}" onerror="this.src='${avatarPlaceholder(item.judul || '?')}'">`
-        : `<img src="${avatarPlaceholder('?')}" alt="Belum ada foto">`;
+    el.querySelector(".sj-tag b").textContent = nama;
+    el.querySelector(".sj-tag small").textContent = d.periode;
+    const desc = el.querySelector(".sj-desc");
+    if(desc) desc.textContent = d.desc;
 
-    const nama = orang ? orang.nama : (item.judul || "Belum Diketahui");
-
-    wrap.innerHTML = `
-      <div style="display:flex; flex-direction:column; align-items:center;">
-        <div class="polaroid-case">
-          <span class="pushpin-dot"></span>
-          <div class="case-photo">${foto}</div>
-          <div class="case-tag">
-            <strong>${nama}</strong>
-            <small>${item.periode}</small>
-          </div>
-        </div>
-        ${item.desc ? `<p class="case-desc">${item.desc}</p>` : ""}
-      </div>`;
-
-    board.appendChild(wrap);
+    const img = el.querySelector(".sj-photo img");
+    if(img){
+      img.alt = nama;
+      img.onerror = () => { img.onerror = null; img.src = avatarPlaceholder(nama); };
+      img.src = src || avatarPlaceholder(nama);
+    }
+    board.appendChild(el);
+    return el;
   });
 
-  requestAnimationFrame(gambarBenangSejarah);
+  sjVi = sejarahData.findIndex(d => d.vakum);
+  sjRi = sejarahData.findIndex(d => /kebangkitan/i.test(d.judul || ""));
+
+  sjIO = new IntersectionObserver(es => es.forEach(e => {
+    if(e.isIntersecting){ e.target.classList.add("sj-drop"); sjIO.unobserve(e.target); }
+  }), { threshold: .25 });
+  sjItems.forEach(el => sjIO.observe(el));
+
+  sjRelayout();
 }
 
-function gambarBenangSejarah(){
+function sjLayout(){
   const board = document.getElementById("sejarahTimeline");
   const svg = document.getElementById("sejarahConnector");
   if(!board || !svg) return;
-
-  const rect = board.getBoundingClientRect();
-  svg.setAttribute("width", rect.width);
-  svg.setAttribute("height", rect.height);
-  svg.innerHTML = "";
-
-  const pins = board.querySelectorAll(".pushpin-dot");
-  pins.forEach((pin, i) => {
-    if(i === pins.length - 1) return;
-    const a = pin.getBoundingClientRect();
-    const b = pins[i + 1].getBoundingClientRect();
-    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-    line.setAttribute("x1", a.left + a.width / 2 - rect.left);
-    line.setAttribute("y1", a.top + a.height / 2 - rect.top);
-    line.setAttribute("x2", b.left + b.width / 2 - rect.left);
-    line.setAttribute("y2", b.top + b.height / 2 - rect.top);
-    line.setAttribute("stroke", "#b3231f");
-    line.setAttribute("stroke-width", "2.5");
-    line.setAttribute("stroke-linecap", "round");
-    svg.appendChild(line);
-  });
+  svg.innerHTML = ""; sjSegs = [];
+  svg.setAttribute("viewBox", `0 0 ${board.clientWidth} ${board.clientHeight}`);
+  const pts = sjItems.map(el => [el.offsetLeft + el.offsetWidth / 2, el.offsetTop + 14]);
+  for(let i = 0; i < pts.length - 1; i++){
+    const [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("class", "sj-seg" + (sjActive >= i + 1 ? " drawn" : ""));
+    p.setAttribute("pathLength", "1");
+    p.setAttribute("d", `M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.max(y1, y2) + 60} ${x2} ${y2}`);
+    svg.appendChild(p); sjSegs.push(p);
+  }
 }
+
+function sjBoom(el){
+  const board = document.getElementById("sejarahTimeline");
+  const x = el.offsetLeft + el.offsetWidth / 2, y = el.offsetTop + 120;
+  board.style.setProperty("--fx", x + "px");
+  board.style.setProperty("--fy", y + "px");
+  const b = document.getElementById("sjBolt");
+  b.style.left = x + "px"; b.style.top = (y - 100) + "px";
+  board.classList.remove("sj-boom"); void board.offsetWidth;
+  board.classList.add("sj-boom", "sj-lit");
+}
+
+function sjUpdate(){
+  sjTick = 0;
+  const board = document.getElementById("sejarahTimeline");
+  if(!board || !sjItems.length) return;
+  const r = board.getBoundingClientRect(), mid = innerHeight * .5;
+  let best = -1;
+  if(r.top < innerHeight * .8 && r.bottom > innerHeight * .2){
+    let bd = 1e9;
+    sjItems.forEach((el, i) => {
+      const b = el.getBoundingClientRect(), d = Math.abs(b.top + b.height * .4 - mid);
+      if(d < bd){ bd = d; best = i; }
+    });
+  }
+  if(best === sjActive) return;
+  sjActive = best;
+
+  sjItems.forEach((el, i) => {
+    el.classList.toggle("sj-on", i === sjActive);
+    if(i <= sjActive) el.classList.add("sj-seen");
+  });
+  sjSegs.forEach((s, i) => s.classList.toggle("drawn", sjActive >= i + 1));
+  board.classList.toggle("sj-focus", sjActive >= 0);
+  board.classList.toggle("sj-dark", sjActive === sjVi && sjVi >= 0);
+
+  if(sjActive >= 0){
+    const el = sjItems[sjActive];
+    document.getElementById("sjSpot").style.transform =
+      `translate(${el.offsetLeft + el.offsetWidth / 2}px, ${el.offsetTop + el.offsetHeight * .45}px)`;
+  }
+  if(sjActive === sjRi && sjRi >= 0 && !sjBoomed){ sjBoomed = true; sjBoom(sjItems[sjRi]); }
+}
+
+function sjRelayout(){ sjLayout(); sjUpdate(); }
+
 renderSejarahTimeline();
+window.addEventListener("scroll", () => { if(!sjTick){ sjTick = 1; requestAnimationFrame(sjUpdate); } }, { passive: true });
+window.addEventListener("load", sjRelayout);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(sjRelayout);
 window.addEventListener("resize", () => {
   clearTimeout(window._sejarahResizeTimer);
-  window._sejarahResizeTimer = setTimeout(gambarBenangSejarah, 150);
+  window._sejarahResizeTimer = setTimeout(sjRelayout, 150);
 });
 
+</script>
+<!-- ========== PENUTUP: efek muncul saat di-scroll ========== -->
+<script>
+(() => {
+  const wrap = document.getElementById("pnWrap");
+  if (!wrap) return;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || !("IntersectionObserver" in window)) return;   // tanpa animasi: semua langsung tampil
+
+  wrap.classList.add("pn-js");
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { threshold: .2, rootMargin: "0px 0px -8% 0px" });
+  wrap.querySelectorAll(".pn-reveal").forEach(el => io.observe(el));
+})();
+</script>
+<!-- ========== PENUTUP: pesan bergilir dari pengurus ========== -->
+<script>
+(() => {
+  const card = document.getElementById("pnMsg");
+  if (!card || typeof dataJabatan === "undefined") return;
+
+  // >>> GANTI pesan di bawah dengan pesan asli tiap orang. Nama, foto, dan jabatan diambil otomatis dari dataJabatan. <<<
+  const pesan = [
+    { id: "ketua",                t: "Terima kasih sudah percaya pada rumah ini. Mari terus tumbuh dan berkarya nyata bersama, tanpa ada yang tertinggal." },
+    { id: "wakil",                t: "Kuat itu bukan soal berjalan sendirian. Mari saling menyapa dan saling mendampingi di setiap langkah." },
+    { id: "sekretaris",           t: "Setiap catatan dan arsip kami rapikan supaya perjalanan HMTE tidak pernah hilang dari ingatan." },
+    { id: "bendahara",            t: "Kepercayaan dijaga lewat keterbukaan. Setiap rupiah kami kelola agar bermanfaat bagi seluruh anggota." },
+    { id: "divisi-publikasi",     t: "Setiap momen layak dikenang. Kami bantu menyuarakan dan mengabadikan cerita kalian semua." },
+    { id: "divisi-kewirausahaan", t: "Dari ide kecil bisa tumbuh karya besar. Ayo berani mencoba dan berwirausaha bersama." },
+    { id: "divisi-akademik",      t: "Belajar tidak berhenti di ruang kelas. Mari ubah teori menjadi aksi nyata." },
+    { id: "divisi-sdm",           t: "Setiap anggota punya potensi. Mari tumbuh dan mengembangkan diri bersama di rumah ini." },
+    { id: "divisi-relasi",        t: "Jaringan yang luas membuka jalan yang lebih jauh. Mari bangun koneksi dan peluang bersama." },
+    { id: "divisi-abdisos",       t: "Ilmu terasa berarti saat dibagikan. Mari hadir dan peduli bagi masyarakat di sekitar kita." },
+    { id: "divisi-hubinternal",   t: "Rumah yang hangat dimulai dari saling peduli. Cerita dan aspirasi kalian selalu kami dengarkan." }
+  ];
+
+  const orang = pesan.map(m => {
+    const d = dataJabatan[m.id];
+    if (!d) return null;
+    return d.tipe === "divisi"
+      ? { nama: d.kadiv.nama, foto: d.kadiv.foto, peran: "Kepala " + d.jabatan, t: m.t }
+      : { nama: d.nama, foto: d.foto, peran: d.jabatan, t: m.t };
+  }).filter(Boolean);
+  if (!orang.length) return;
+
+  const av = document.getElementById("pnAv"), who = document.getElementById("pnWho"), peran = document.getElementById("pnPeran");
+  const typed = document.getElementById("pnTyped"), whoBox = document.getElementById("pnWhoBox");
+  const bar = document.getElementById("pnBar"), dotsEl = document.getElementById("pnDots"), sr = document.getElementById("pnSr");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const dots = orang.map((o, k) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "pn-dot"; b.setAttribute("aria-label", "Pesan dari " + o.nama);
+    b.addEventListener("click", () => tampil(k));
+    dotsEl.appendChild(b); return b;
+  });
+
+  const JEDA = 3600;                     // lama pesan bertahan setelah selesai diketik (ms)
+  let i = 0, gen = 0, timer = 0, auto = 0, paused = false, visible = false, pending = false;
+
+  function mulaiBar(){
+    bar.style.transition = "none"; bar.style.width = "0%"; void bar.offsetWidth;
+    bar.style.transition = "width " + JEDA + "ms linear"; bar.style.width = "100%";
+  }
+
+  function tampil(n, ketik = true){
+    clearTimeout(timer); clearTimeout(auto);
+    const my = ++gen; pending = false;
+    i = (n + orang.length) % orang.length;
+    const o = orang[i];
+
+    setFoto(av, o.foto, o.nama); av.alt = "Foto " + o.nama;
+    who.textContent = o.nama; peran.textContent = o.peran;
+    dots.forEach((d, k) => d.classList.toggle("on", k === i));
+    sr.textContent = o.nama + ", " + o.peran + ": " + o.t;
+    whoBox.classList.remove("pn-in"); void whoBox.offsetWidth; whoBox.classList.add("pn-in");
+
+    bar.style.transition = "none"; bar.style.width = "0%";
+    if (!ketik || reduce){ typed.textContent = o.t; return; }
+
+    typed.textContent = "";
+    let k = 0;
+    const step = () => {
+      if (my !== gen) return;
+      k++; typed.textContent = o.t.slice(0, k);
+      if (k < o.t.length){ timer = setTimeout(step, 22 + Math.random() * 26); }
+      else {
+        mulaiBar();
+        auto = setTimeout(() => {
+          if (my !== gen) return;
+          if (paused || !visible) pending = true; else tampil(i + 1);
+        }, JEDA);
+      }
+    };
+    timer = setTimeout(step, 350);
+  }
+
+  document.getElementById("pnPrev").addEventListener("click", () => tampil(i - 1));
+  document.getElementById("pnNext").addEventListener("click", () => tampil(i + 1));
+
+  // berhenti sebentar saat kursor di atas kartu / fokus di dalamnya
+  const jeda = v => { paused = v; if (!v && pending && visible) tampil(i + 1); };
+  card.addEventListener("mouseenter", () => jeda(true));
+  card.addEventListener("mouseleave", () => jeda(false));
+  card.addEventListener("focusin", () => jeda(true));
+  card.addEventListener("focusout", () => jeda(false));
+
+  tampil(0, false);                      // tampilan awal: pesan pertama langsung terbaca
+  if (reduce || !("IntersectionObserver" in window)) return;   // tanpa animasi: ganti pesan lewat panah/titik saja
+
+  let sudahMulai = false;
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (visible && !sudahMulai){ sudahMulai = true; tampil(0); }
+    else if (visible && pending && !paused) tampil(i + 1);
+  }, { threshold: .35 }).observe(card);
+})();
+</script>
+<!-- ========== EFEK TAMBAHAN: GSAP + VANTA + PETIR ========== -->
+<style>
+  #vanta-bg{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+  body::before{ z-index:1; } /* watermark logo tetap kelihatan */
+  #petir{ position:fixed; inset:0; width:100%; height:100%; z-index:50; pointer-events:none; }
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js"></script>
+
+<!-- GSAP: animasi tulisan -->
+<script>
+(() => {
+  if (!window.gsap || !window.ScrollTrigger) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  gsap.from(".hero-content h1, .hero-content p", {
+    y: 40, opacity: 0, duration: 1, stagger: 0.25, ease: "power3.out"
+  });
+
+  function animasiTulisan(wadah, isi) {
+    document.querySelectorAll(wadah).forEach(box => {
+      const teks = box.querySelectorAll(isi);
+      if (!teks.length) return;
+
+      gsap.from(teks, {
+        y: 30, opacity: 0, duration: 0.8, stagger: 0.12, ease: "power2.out",
+        scrollTrigger: { trigger: box, start: "top 85%", once: true }
+      });
+    });
+  }
+
+  animasiTulisan(".section-heading", "h2, p");
+  animasiTulisan(".mm-center", ".mm-center-title, .mm-center-sub");
+  animasiTulisan(".mm-node", "h3, p, li, .mm-link");
+  animasiTulisan(".sejarah-scene", ".sejarah-signage");
+  animasiTulisan(".polaroid", ".polaroid-caption");
+  animasiTulisan(".notepad-item", "strong, span");
+
+  gsap.from(".footer", {
+    opacity: 0, duration: 0.8,
+    scrollTrigger: { trigger: ".footer", start: "top bottom", once: true }
+  });
+
+  window.addEventListener("load", () => ScrollTrigger.refresh());
+})();
+</script>
+
+<!-- VANTA: background + efek petir -->
+<script>
+(() => {
+  const bg = document.createElement("div");
+  bg.id = "vanta-bg";
+  document.body.prepend(bg);
+
+  if (window.VANTA) {
+    VANTA.NET({
+      el: bg,
+      mouseControls: true,
+      touchControls: true,
+      gyroControls: false,
+      color: 0x0e8fc6,           // biru logo HMTE
+      backgroundColor: 0x060c1f, // navy web
+      points: 10,
+      maxDistance: 22,
+      spacing: 18
+    });
+  }
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const canvas = document.createElement("canvas");
+  canvas.id = "petir";
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+
+  function ukuran() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  ukuran();
+  window.addEventListener("resize", ukuran);
+
+  function buatJalur(x, y, panjang) {
+    const titik = [[x, y]];
+    const akhir = y + panjang;
+    while (y < akhir) {
+      x += (Math.random() - 0.5) * 70;
+      y += 20 + Math.random() * 30;
+      titik.push([x, y]);
+    }
+    return titik;
+  }
+
+  function gambar(titik, tebal) {
+    ctx.beginPath();
+    titik.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.lineWidth = tebal;
+    ctx.strokeStyle = "#ffffff"; // inti petir putih
+    ctx.shadowColor = "#f5b921"; // kuning emas logo HMTE
+    ctx.shadowBlur = 20;
+    ctx.stroke();
+  }
+
+  let petir = [];
+  let mulai = 0;
+
+  function animasi(waktu) {
+    const umur = (waktu - mulai) / 500;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (umur >= 1) return;
+    ctx.globalAlpha = 0.7 * (1 - Math.max(umur, 0));
+    petir.forEach(p => gambar(p.titik, p.tebal));
+    requestAnimationFrame(animasi);
+  }
+
+  function sambar() {
+    const sisi = Math.random() < 0.5 ? 0.1 : 0.9;
+    const utama = buatJalur(canvas.width * sisi, 0, canvas.height * 0.7);
+    const [cx, cy] = utama[Math.floor(utama.length / 2)];
+
+    petir = [
+      { titik: utama, tebal: 2.5 },
+      { titik: buatJalur(cx, cy, canvas.height * 0.2), tebal: 1.2 }
+    ];
+    mulai = performance.now();
+    requestAnimationFrame(animasi);
+
+    setTimeout(sambar, 2500 + Math.random() * 3500);
+  }
+
+  setTimeout(sambar, 1500);
+})();
+</script>
+<!-- ========== AKHIR EFEK TAMBAHAN ========== -->
+ <!-- Logo background lebih terang & tidak ketimpa efek -->
+<style>
+/* ===== MOTIF ELEKTRO DI PAPAN PUTIH STRUKTUR ===== */
+.screen-surface{
+  background:
+    /* 1. jalur rangkaian PCB + titik emas */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%230f1c40' stroke-opacity='.10' stroke-width='1.5' stroke-linecap='round'><path d='M0 40H60V90H120V150H200V240'/><path d='M240 60H180V20H140'/><path d='M30 240V190H80V150'/><path d='M200 150H240'/><path d='M120 0V40H160'/><circle cx='60' cy='40' r='4'/><circle cx='140' cy='20' r='4'/><circle cx='80' cy='150' r='4'/><circle cx='160' cy='40' r='4'/><circle cx='200' cy='150' r='4'/><g fill='%23d4af37' fill-opacity='.45' stroke='none'><circle cx='60' cy='40' r='1.8'/><circle cx='140' cy='20' r='1.8'/><circle cx='80' cy='150' r='1.8'/><circle cx='160' cy='40' r='1.8'/><circle cx='200' cy='150' r='1.8'/><circle cx='120' cy='90' r='2.5'/></g><rect x='26' y='100' width='28' height='16' rx='2'/><path d='M32 100V94M40 100V94M48 100V94M32 116V122M40 116V122M48 116V122'/></svg>") 0 0/240px 240px,
+    /* 2. rumus listrik samar */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='320' font-family='Courier New,monospace' font-weight='700'><g fill='%230f1c40' fill-opacity='.08' font-size='20'><text x='20' y='60' transform='rotate(-6 20 60)'>V = I·R</text><text x='230' y='120' transform='rotate(5 230 120)'>XL = 2πfL</text><text x='60' y='200' transform='rotate(4 60 200)'>ΣI = 0</text><text x='250' y='270' transform='rotate(-5 250 270)'>τ = R·C</text></g><g fill='%23b8941f' fill-opacity='.13' font-size='18'><text x='210' y='36' transform='rotate(-4 210 36)'>P = V·I</text><text x='20' y='130' transform='rotate(6 20 130)'>f = 1/T</text><text x='150' y='215' transform='rotate(-3 150 215)'>ω = 2πf</text><text x='20' y='290' transform='rotate(3 20 290)'>E = ½CV²</text></g></svg>") 70px 50px/400px 320px,
+    /* 3. dasar putih asli */
+    radial-gradient(circle at 50% 0%, #ffffff 0%, #f0f1f3 75%);
+}
+  body::before{
+    z-index:1;                              /* di atas jaring & petir */
+    opacity:.22;                            /* sebelumnya .06 */
+    filter:brightness(1.3) saturate(1.2);   /* lebih cerah */
+    clip-path:circle(37.5vmin at center);   /* potong sudut kotak gambar */
+  }
+  #petir{ z-index:0; }                      /* petir pindah ke belakang */
+</style>
+<!-- ========== PENUTUP: pesan zig-zag dari pengurus ========== -->
+<style>
+  .pn-list{ display:flex; flex-direction:column; gap:18px; }
+  .pn-item{
+    width:68%; align-self:flex-start; text-align:left;
+    padding:22px 24px; border-radius:6px;
+    border:1px solid rgba(53,195,243,.32);
+    border-left:3px solid var(--gold-500);
+    background:radial-gradient(rgba(53,195,243,.08) 1px, transparent 1.6px) 0 0/18px 18px,
+      linear-gradient(180deg, rgba(7,17,42,.97), rgba(3,8,22,.98));
+    box-shadow:0 0 26px rgba(14,143,198,.16), 0 14px 30px rgba(0,0,0,.5);
+  }
+  /* kotak genap pindah ke kanan */
+  .pn-item:nth-child(even){
+    align-self:flex-end;
+    border-left-width:1px;
+    border-right:3px solid var(--gold-500);
+  }
+  .pn-item p{ margin:0; font-size:1rem; line-height:1.75; color:#dbe6f7; }
+
+  /* animasi masuk dari kiri / kanan (hanya kalau JS menambahkan .pn-anim) */
+  .pn-item.pn-anim{ opacity:0; transform:translateX(-50px); transition:opacity .7s ease, transform .7s ease; }
+  .pn-item.pn-anim:nth-child(even){ transform:translateX(50px); }
+  .pn-item.pn-anim.in{ opacity:1; transform:none; }
+
+  @media (max-width:780px){
+    .pn-item{ width:88%; padding:18px 16px; }
+    .pn-item p{ font-size:.94rem; }
+  }
+</style>
+<script>
+(() => {
+  const card = document.getElementById("pnMsg");
+  if (!card || typeof dataJabatan === "undefined") return;
+
+  // ganti kartu lama (satu per satu) dengan daftar zig-zag
+  const wrap = card.parentElement;
+  wrap.classList.remove("pn-reveal");
+  const list = document.createElement("div");
+  list.className = "pn-list";
+  card.replaceWith(list);
+  wrap.querySelectorAll(".pn-bar, .pn-dots, .pn-sr").forEach(el => el.remove());
+
+  // Ganti teks pesan di sini. Nama, foto, dan jabatan otomatis dari dataJabatan.
+  const pesan = [
+    { id: "ketua",                t: "Terima kasih sudah percaya pada rumah ini. Mari terus tumbuh dan berkarya nyata bersama, tanpa ada yang tertinggal." },
+    { id: "wakil",                t: "Kuat itu bukan soal berjalan sendirian. Mari saling menyapa dan saling mendampingi di setiap langkah." },
+    { id: "sekretaris",           t: "Menutup pengabdian di balik setiap arsip dan lembaran surat adalah epilog yang tak tergantikan. Terima kasih telah membersamai langkah dan melukis cerita hangat di rumah ini." },
+    { id: "bendahara",            t: "Kepercayaan dijaga lewat keterbukaan. Setiap rupiah kami kelola agar bermanfaat bagi seluruh anggota." },
+    { id: "divisi-publikasi", nama: "Wegi Bimaisa", t: "Setiap momen layak dikenang. Kami bantu menyuarakan dan mengabadikan cerita kalian semua." },
+    { id: "divisi-kewirausahaan", nama: "Rani Novita", t: "Dari ide kecil bisa tumbuh karya besar. Ayo berani mencoba dan berwirausaha bersama." },
+    { id: "divisi-akademik",      t: "Belajar tidak berhenti di ruang kelas. Mari ubah teori menjadi aksi nyata." },
+    { id: "divisi-sdm",           t: "Setiap anggota punya potensi. Mari tumbuh dan mengembangkan diri bersama di rumah ini." },
+    { id: "divisi-relasi",        t: "Jaringan yang luas membuka jalan yang lebih jauh. Mari bangun koneksi dan peluang bersama." },
+    { id: "divisi-abdisos", nama: "Anissa Wulandari", t: "Ilmu terasa berarti saat dibagikan. Mari hadir dan peduli bagi masyarakat di sekitar kita." },
+    { id: "divisi-hubinternal", nama: "Siti Fatima", t: "Rumah yang hangat dimulai dari saling peduli. Cerita dan aspirasi kalian selalu kami dengarkan." }
+  ];
+
+  const animasi = "IntersectionObserver" in window &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const io = animasi && new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { threshold: .2 });
+
+  pesan.forEach(m => {
+    const d = dataJabatan[m.id];
+    if (!d) return;
+    const anggota = m.nama && d.anggota && d.anggota.find(a => a.nama === m.nama);
+    const orang = anggota || (d.tipe === "divisi" ? d.kadiv : d);
+    const peran = anggota ? "Anggota " + d.jabatan
+      : d.tipe === "divisi" ? "Kepala " + d.jabatan : d.jabatan;
+
+    const item = document.createElement("div");
+    item.className = "pn-item";
+    item.innerHTML = '<div class="pn-who"><img class="pn-av" alt=""><div class="pn-whotext"><b></b><span></span></div></div><p></p>';
+    const img = item.querySelector("img");
+    setFoto(img, orang.foto, orang.nama);
+    img.alt = "Foto " + orang.nama;
+    item.querySelector("b").textContent = orang.nama;
+    item.querySelector("span").textContent = peran;
+    item.querySelector("p").textContent = m.t;
+    list.appendChild(item);
+
+    if (io){ item.classList.add("pn-anim"); io.observe(item); }
+  });
+})();
+</script>
+<!-- garis progres + menu aktif mengikuti scroll -->
+<script>
+(() => {
+  const bar = document.createElement("div"); bar.id = "hxProg"; document.body.appendChild(bar);
+  const links = [...document.querySelectorAll("#navbarMenu a")];
+  const update = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.width = (max ? scrollY / max * 100 : 0) + "%";
+    let aktif = links[0];
+    links.forEach(a => { const el = document.querySelector(a.getAttribute("href")); if (el && el.getBoundingClientRect().top < innerHeight * .4) aktif = a; });
+    links.forEach(a => a.classList.toggle("active", a === aktif));
+  };
+  addEventListener("scroll", update, { passive: true }); update();
+})();
 </script>
 </body>
 </html>
